@@ -62,9 +62,6 @@ namespace RIN.Core.Utils
         // Unspecified usage
         public const int NoRegionUsage = 255;
 
-        // What a frame's colours are before any palette paints anything.
-        private const uint BaseColor = 0xFF000000;
-
         private static readonly JsonSerializerOptions JsonOptions = new()
         {
             // Hand-edited rows are a debugging tool, so accept a key written any way.
@@ -300,7 +297,7 @@ namespace RIN.Core.Utils
                                               IReadOnlyDictionary<long, WarpaintPaletteColors> palettes,
                                               BattleframePaletteDefaults? chassisDefaults)
         {
-            var colors = new List<uint>(7) { BaseColor, BaseColor, BaseColor, BaseColor, BaseColor, BaseColor, BaseColor };
+            var colors = new List<uint>(7) { 0, 0, 0, 0, 0, 0, 0 };
 
             // A region the player did not paint belongs to the frame.
             var fullbodyId  = fullbody  != 0 ? fullbody  : chassisDefaults?.default_fullbody_palette_id  ?? 0;
@@ -324,12 +321,17 @@ namespace RIN.Core.Utils
                         colors[index] = paletteColors[index];
 
                 if ((palette.type_flags & WarpaintPaletteColors.BodysuitRegion) != 0)
-                    for (var index = 3; index < 5; index++)
-                        colors[index] = paletteColors[index];
+                {
+                    var slotOnly = (palette.type_flags & WarpaintPaletteColors.FullbodyRegion) == 0;
+                    colors[3] = slotOnly ? paletteColors[0] : paletteColors[3];
+                    colors[4] = slotOnly ? paletteColors[1] : paletteColors[4];
+                }
 
                 if ((palette.type_flags & WarpaintPaletteColors.GlowRegion) != 0)
-                    for (var index = 5; index < 7; index++)
-                        colors[index] = paletteColors[index];
+                {
+                    colors[5] = paletteColors[0];
+                    colors[6] = paletteColors[1];
+                }
             }
 
             return colors;
