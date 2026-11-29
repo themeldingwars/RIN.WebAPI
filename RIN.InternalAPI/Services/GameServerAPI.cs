@@ -574,6 +574,8 @@ namespace RIN.InternalAPI.Services
             var token = cts.Token;
             var commandsTask = ReadCommands(commands, channel, subscriptionId, token);
 
+            Logger.LogInformation("GameServer stream {subscriptionId} opened", subscriptionId);
+
             try
             {
                 while (true)
@@ -598,11 +600,17 @@ namespace RIN.InternalAPI.Services
             }
             finally
             {
+                var reason = Lifetime.ApplicationStopping.IsCancellationRequested ? "InternalAPI is shutting down"
+                           : context.CancellationToken.IsCancellationRequested ? "GameServer disconnected"
+                           : "GameServer closed the stream";
+
                 await cts.CancelAsync();
                 channel.Writer.TryComplete();
                 EventBus.Unsubscribe(subscriptionId);
                 await commandsTask;
                 await ClearFriendPresence(subscriptionId);
+
+                Logger.LogInformation("GameServer stream {subscriptionId} closed: {reason}", subscriptionId, reason);
             }
         }
 
@@ -812,6 +820,12 @@ namespace RIN.InternalAPI.Services
                             break;
                     }
                 }
+            }
+            catch (OperationCanceledException) when (token.IsCancellationRequested)
+            {
+            }
+            catch (IOException)
+            {
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
