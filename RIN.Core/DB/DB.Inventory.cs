@@ -592,7 +592,7 @@ namespace RIN.Core.DB
             });
         }
 
-        public async Task<bool> SaveCharacterLoadout(long characterGuid, int loadoutId, int chassisId, PlayerBattleframeVisuals visuals, List<InventoryLoadoutSlotRow> slottedItems)
+        public async Task<bool> SaveCharacterLoadout(long characterGuid, int loadoutId, int chassisId, PlayerBattleframeVisuals? visuals, List<InventoryLoadoutSlotRow> slottedItems)
         {
             return await DBCall(async conn =>
             {
