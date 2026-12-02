@@ -2,9 +2,9 @@
 {
     public class BuildInfo
     {
-        public string build       { get; set; }
-        public string environment { get; set; }
-        public string region      { get; set; }
+        public string build       { get; set; } = string.Empty;
+        public string environment { get; set; } = string.Empty;
+        public string region      { get; set; } = string.Empty;
         public int    patch_level { get; set; }
     }
 }

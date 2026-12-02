@@ -2,6 +2,6 @@
 {
     public class ChangeLanguageRequest
     {
-        public string language { get; set; }
+        public string language { get; set; } = string.Empty;
     }
 }

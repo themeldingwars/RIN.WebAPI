@@ -2,7 +2,7 @@
 {
     public class CheckReq
     {
-        public string environment { get; set; }
+        public string environment { get; set; } = string.Empty;
         public int    build       { get; set; }
     }
 }
