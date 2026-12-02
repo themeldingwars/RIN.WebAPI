@@ -144,7 +144,7 @@ namespace RIN.WebAPI.Controllers
                 return false;
             }
 
-            IEnumerable<JsonElement> entries = list.ValueKind switch
+            IEnumerable<JsonElement>? entries = list.ValueKind switch
             {
                 JsonValueKind.Array  => list.EnumerateArray(),
                 JsonValueKind.Object => list.EnumerateObject().Select(property => property.Value),

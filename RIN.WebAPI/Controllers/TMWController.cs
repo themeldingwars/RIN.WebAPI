@@ -18,7 +18,7 @@ namespace RIN.WebAPI.Controllers
         private const string STEAM_USER_ID_NAME        = "X-Steam-Client-UserId";
         private const string STEAM_SESSION_TICKET_NAME = "X-Steam-Session-Ticket";
 
-        protected string GetSingleHeader(string headerName)
+        protected string? GetSingleHeader(string headerName)
         {
             var str = Request.Headers.TryGetValue(headerName, out StringValues header)
                 ? header.FirstOrDefault()
@@ -26,14 +26,14 @@ namespace RIN.WebAPI.Controllers
             return str;
         }
 
-        protected string           GetRed5Sig1Str()        => GetSingleHeader(RED5_SIG1_NAME);
-        protected string           GetRed5Sig2Str()        => GetSingleHeader(RED5_SIG2_NAME);
-        protected string           GetRed5HotfixLevel()    => GetSingleHeader(RED5_HOT_FIX_LEVEL_NAME);
-        protected string           GetRed5SiloPollId()     => GetSingleHeader(RED5_SILO_POOL_ID_NAME);
-        protected string           GetRed5Censored()       => GetSingleHeader(RED5_IS_CENSORED_NAME);
+        protected string?          GetRed5Sig1Str()        => GetSingleHeader(RED5_SIG1_NAME);
+        protected string?          GetRed5Sig2Str()        => GetSingleHeader(RED5_SIG2_NAME);
+        protected string?          GetRed5HotfixLevel()    => GetSingleHeader(RED5_HOT_FIX_LEVEL_NAME);
+        protected string?          GetRed5SiloPollId()     => GetSingleHeader(RED5_SILO_POOL_ID_NAME);
+        protected string?          GetRed5Censored()       => GetSingleHeader(RED5_IS_CENSORED_NAME);
         protected Red5Sig.QsValues GetRed5Sig()            => Red5Sig.ParseString(GetRed5Sig1Str());
-        protected string           GetSteamUserId()        => GetSingleHeader(STEAM_USER_ID_NAME);
-        protected string           GetSteamSessionTicket() => GetSingleHeader(STEAM_SESSION_TICKET_NAME);
+        protected string?          GetSteamUserId()        => GetSingleHeader(STEAM_USER_ID_NAME);
+        protected string?          GetSteamSessionTicket() => GetSingleHeader(STEAM_SESSION_TICKET_NAME);
 
         protected string GetHeadersDev()
         {
