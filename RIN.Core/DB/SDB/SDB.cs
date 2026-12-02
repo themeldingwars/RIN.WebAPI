@@ -30,10 +30,10 @@ namespace RIN.Core.DB.SDB
             var result = await DBCall(conn => conn.QueryAsync<NewCharaterColors>(SELECT_SQL, new {eyeColorId, skinColorId, hairColorId}),
                 exception => Logger.LogError($"Error getting colors for new character with ids (eye: {eyeColorId}, skin: {skinColorId}, hair: {hairColorId}) due to: {exception}"));
 
-            return result.FirstOrDefault();
+            return result!.FirstOrDefault();
         }
 
-        public async Task<IEnumerable<CosmeticInfo>> GetOrnamentsInfoList()
+        public async Task<IEnumerable<CosmeticInfo>?> GetOrnamentsInfoList()
         {
             const string SELECT_SQL = @"SELECT ornaments.id, lang.english AS lang_name, display_flags, ""Usage"" AS ""usage""
                 FROM sdb.""dbvisualrecords::OrnamentsMapGroups"" AS ornaments
@@ -45,7 +45,7 @@ namespace RIN.Core.DB.SDB
         }
 
         // The palettes the garage sells as chassis paint. type_flags 16 is "full body".
-        public async Task<IEnumerable<CosmeticInfo>> GetWarpaintsInfoList()
+        public async Task<IEnumerable<CosmeticInfo>?> GetWarpaintsInfoList()
         {
             const string SELECT_SQL = @"SELECT id
                 FROM sdb.""dbvisualrecords::WarpaintPalette""
@@ -58,7 +58,7 @@ namespace RIN.Core.DB.SDB
         }
 
         // Warpaint patterns (camo, stripes, gradients) the garage sells.
-        public async Task<IEnumerable<CosmeticInfo>> GetCziPatternsInfoList()
+        public async Task<IEnumerable<CosmeticInfo>?> GetCziPatternsInfoList()
         {
             const string SELECT_SQL = @"SELECT patterns.id, lang.english AS lang_name
                 FROM sdb.""dbvisualrecords::CziPattern"" AS patterns
@@ -71,7 +71,7 @@ namespace RIN.Core.DB.SDB
         }
 
         // Decals / tattoos the garage sells.
-        public async Task<IEnumerable<CosmeticInfo>> GetTattooDecalsInfoList()
+        public async Task<IEnumerable<CosmeticInfo>?> GetTattooDecalsInfoList()
         {
             const string SELECT_SQL = @"SELECT decals.id, lang.english AS lang_name
                 FROM sdb.""dbvisualrecords::TattooDecal"" AS decals
@@ -86,7 +86,7 @@ namespace RIN.Core.DB.SDB
         /// <summary>
         /// Turn a stored visual set into the web API's warpaint colours.
         /// </summary>
-        public async Task<IEnumerable<WarpaintPaletteColors>> GetWarpaintPalettesInfo(int[] paletteIds)
+        public async Task<IEnumerable<WarpaintPaletteColors>?> GetWarpaintPalettesInfo(int[] paletteIds)
         {
             if (paletteIds == null || paletteIds.Length == 0)
                 return new List<WarpaintPaletteColors>();
@@ -118,13 +118,13 @@ namespace RIN.Core.DB.SDB
 
             var result = await DBCall(conn => conn.QueryAsync<(int id, int points_cost)>(SELECT_SQL, new { perkSdbIds }));
 
-            return result.ToDictionary(row => row.id, row => row.points_cost);
+            return result!.ToDictionary(row => row.id, row => row.points_cost);
         }
 
         /// <summary>
         /// The palettes these chassis start with.
         /// </summary>
-        public async Task<IEnumerable<BattleframePaletteDefaults>> GetBattleframeDefaultPalettes(int[] chassisSdbIds)
+        public async Task<IEnumerable<BattleframePaletteDefaults>?> GetBattleframeDefaultPalettes(int[] chassisSdbIds)
         {
             if (chassisSdbIds == null || chassisSdbIds.Length == 0)
                 return new List<BattleframePaletteDefaults>();

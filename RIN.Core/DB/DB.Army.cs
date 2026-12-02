@@ -9,7 +9,7 @@ namespace RIN.Core.DB
 {
     public partial class DB
     {
-        public async Task<PageResults<ArmyListItem>> GetArmies(int page, int perPage, string searchQuery)
+        public async Task<PageResults<ArmyListItem>?> GetArmies(int page, int perPage, string searchQuery)
         {
             const string SELECT_SQL = @"
                 SELECT COUNT(*) AS total_count
@@ -270,10 +270,10 @@ namespace RIN.Core.DB
 
             var results = await DBCall(async conn => await conn.QueryAsync<ArmyRank>(SELECT_SQL, new { armyGuid }));
 
-            return results.ToList();
+            return results!.ToList();
         }
 
-        public async Task<ArmyRank> AddArmyRank(long armyGuid, bool canPromote, bool canEdit,
+        public async Task<ArmyRank?> AddArmyRank(long armyGuid, bool canPromote, bool canEdit,
             bool isOfficer, string name, bool canInvite, bool canKick, short position)
         {
             const string INSERT_SQL = @"
@@ -352,7 +352,7 @@ namespace RIN.Core.DB
             return result;
         }
 
-        public async Task<PageResults<ArmyMember>> GetArmyMembers(long armyGuid, int page, int perPage)
+        public async Task<PageResults<ArmyMember>?> GetArmyMembers(long armyGuid, int page, int perPage)
         {
             const string SELECT_SQL = @"
                 SELECT COUNT(*) AS total_count
@@ -407,7 +407,7 @@ namespace RIN.Core.DB
             return pageResults;
         }
 
-        public async Task<ArmyRank> GetArmyRankForMember(long armyGuid, long characterGuid)
+        public async Task<ArmyRank?> GetArmyRankForMember(long armyGuid, long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT
@@ -482,7 +482,7 @@ namespace RIN.Core.DB
             return result;
         }
 
-        public async Task<object> GetArmyApplications(long armyGuid)
+        public async Task<object?> GetArmyApplications(long armyGuid)
         {
             const string SELECT_SQL = @"
                 SELECT

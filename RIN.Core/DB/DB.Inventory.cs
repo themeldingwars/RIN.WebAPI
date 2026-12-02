@@ -76,7 +76,7 @@ namespace RIN.Core.DB
             return result;
         }
 
-        public async Task<IEnumerable<CharacterBattleframeVisualRow>> GetBattleframeVisualSets(long[] characterGuids)
+        public async Task<IEnumerable<CharacterBattleframeVisualRow>?> GetBattleframeVisualSets(long[] characterGuids)
         {
             if (characterGuids == null || characterGuids.Length == 0)
                 return new List<CharacterBattleframeVisualRow>();
@@ -149,7 +149,7 @@ namespace RIN.Core.DB
         /// The character's garage slots for the client API: one per loadout, each naming the inventory item of
         /// the chassis that loadout is built on.
         /// </summary>
-        public async Task<IEnumerable<GarageSlot>> GetGarageSlots(long characterGuid)
+        public async Task<IEnumerable<GarageSlot>?> GetGarageSlots(long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT l.loadout_id AS id,
@@ -341,7 +341,7 @@ namespace RIN.Core.DB
                                         ORDER BY k.id";
 
             var perks = await DBCall(conn => conn.QueryAsync<int>(SELECT_SQL, new { characterGuid, loadoutId }));
-            return perks.ToList();
+            return perks!.ToList();
         }
 
         public async Task<bool> ReplaceLoadoutPerks(long characterGuid, int loadoutId, int[] perkItemSdbIds)

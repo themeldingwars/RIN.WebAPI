@@ -91,7 +91,7 @@ namespace RIN.Core.DB
             return result > 0;
         }
 
-        public async Task<AccountMTX> GetAccountMTXData(long accountId)
+        public async Task<AccountMTX?> GetAccountMTXData(long accountId)
         {
             const string SELECT_SQL = @"SELECT
                 rb_balance,
@@ -114,7 +114,7 @@ namespace RIN.Core.DB
         }
 
         // Returns the account's ticket, minting one if it does not have one yet.
-        public async Task<string> GetOrCreateLoginTicket(long accountId)
+        public async Task<string?> GetOrCreateLoginTicket(long accountId)
         {
             var existing = await GetLoginTicket(accountId);
             if (existing != null)
@@ -144,7 +144,7 @@ namespace RIN.Core.DB
         }
 
         // Replaces the account's ticket with a new one, invalidating the old immediately. This is for rotating by hand.
-        public async Task<string> RegenerateLoginTicket(long accountId)
+        public async Task<string?> RegenerateLoginTicket(long accountId)
         {
             var secret = LoginTicket.GenerateSecret();
 
@@ -159,7 +159,7 @@ namespace RIN.Core.DB
             return updated > 0 ? LoginTicket.Encode(secret) : null;
         }
 
-        public async Task<string> GetLoginTicket(long accountId)
+        public async Task<string?> GetLoginTicket(long accountId)
         {
             const string SELECT_SQL = @"SELECT login_ticket
                                         FROM webapi.""Accounts""
@@ -210,7 +210,7 @@ namespace RIN.Core.DB
 
         // Who a character belongs to, and whether it is still playable. Deletion is a row in DeletionQueue;
         // Characters.deleted_at is checked as well so either marker is enough to keep a character out.
-        public async Task<LoginCharacter> GetLoginCharacter(long characterGuid)
+        public async Task<LoginCharacter?> GetLoginCharacter(long characterGuid)
         {
             const string SELECT_SQL = @"SELECT c.character_guid,
                                         c.account_id,
