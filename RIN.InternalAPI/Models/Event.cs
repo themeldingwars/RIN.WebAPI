@@ -28,37 +28,37 @@ namespace RIN.InternalAPI.Models
     [ProtoContract]
     public class ArmyApplicationApproved : Event
     {
-        [ProtoMember(1)] public ulong  CharacterGuid { get; set; }
-        [ProtoMember(2)] public string InitiatorName { get; set; }
+        [ProtoMember(1)] public ulong   CharacterGuid { get; set; }
+        [ProtoMember(2)] public string? InitiatorName { get; set; }
     }
 
     [ProtoContract]
     public class ArmyApplicationReceived : Event
     {
-        [ProtoMember(1)] public ulong[] ArmyMemberGuids { get; set; }
-        [ProtoMember(2)] public string  InitiatorName   { get; set; }
+        [ProtoMember(1)] public ulong[]? ArmyMemberGuids { get; set; }
+        [ProtoMember(2)] public string?  InitiatorName   { get; set; }
     }
 
     [ProtoContract]
     public class ArmyApplicationRejected : Event
     {
-        [ProtoMember(1)] public ulong  CharacterGuid { get; set; }
-        [ProtoMember(2)] public string InitiatorName { get; set; }
+        [ProtoMember(1)] public ulong   CharacterGuid { get; set; }
+        [ProtoMember(2)] public string? InitiatorName { get; set; }
     }
 
     [ProtoContract]
     public class ArmyApplicationsUpdated : Event
     {
-        [ProtoMember(1)] public ulong[] ArmyMemberGuids { get; set; }
+        [ProtoMember(1)] public ulong[]? ArmyMemberGuids { get; set; }
     }
 
     [ProtoContract]
     public class ArmyIdChanged : Event
     {
-        [ProtoMember(1)] public ulong  ArmyGuid      { get; set; }
-        [ProtoMember(2)] public ulong  CharacterGuid { get; set; }
-        [ProtoMember(3)] public bool   IsOfficer     { get; set; }
-        [ProtoMember(4)] public string ArmyTag       { get; set; }
+        [ProtoMember(1)] public ulong   ArmyGuid      { get; set; }
+        [ProtoMember(2)] public ulong   CharacterGuid { get; set; }
+        [ProtoMember(3)] public bool    IsOfficer     { get; set; }
+        [ProtoMember(4)] public string? ArmyTag       { get; set; }
     }
 
     [ProtoContract]
@@ -70,26 +70,26 @@ namespace RIN.InternalAPI.Models
     [ProtoContract]
     public class ArmyInviteApproved : Event
     {
-        [ProtoMember(1)] public ulong  ArmyGuid      { get; set; }
-        [ProtoMember(2)] public string InitiatorName { get; set; }
+        [ProtoMember(1)] public ulong   ArmyGuid      { get; set; }
+        [ProtoMember(2)] public string? InitiatorName { get; set; }
     }
 
     [ProtoContract]
     public class ArmyInviteReceived : Event
     {
-        [ProtoMember(1)] public ulong  ArmyGuid      { get; set; }
-        [ProtoMember(2)] public string ArmyName      { get; set; }
-        [ProtoMember(3)] public ulong  CharacterGuid { get; set; }
-        [ProtoMember(4)] public ulong  Id            { get; set; }
-        [ProtoMember(5)] public string Message       { get; set; }
-        [ProtoMember(6)] public string InitiatorName { get; set; }
+        [ProtoMember(1)] public ulong   ArmyGuid      { get; set; }
+        [ProtoMember(2)] public string? ArmyName      { get; set; }
+        [ProtoMember(3)] public ulong   CharacterGuid { get; set; }
+        [ProtoMember(4)] public ulong   Id            { get; set; }
+        [ProtoMember(5)] public string? Message       { get; set; }
+        [ProtoMember(6)] public string? InitiatorName { get; set; }
     }
 
     [ProtoContract]
     public class ArmyInviteRejected : Event
     {
-        [ProtoMember(1)] public ulong[] ArmyMemberGuids { get; set; }
-        [ProtoMember(2)] public string  InitiatorName   { get; set; }
+        [ProtoMember(1)] public ulong[]? ArmyMemberGuids { get; set; }
+        [ProtoMember(2)] public string?  InitiatorName   { get; set; }
     }
 
     [ProtoContract]
@@ -107,15 +107,15 @@ namespace RIN.InternalAPI.Models
     [ProtoContract]
     public class ArmyTagUpdated : Event
     {
-        [ProtoMember(1)] public ulong  ArmyGuid { get; set; }
-        [ProtoMember(2)] public string ArmyTag  { get; set; }
+        [ProtoMember(1)] public ulong   ArmyGuid { get; set; }
+        [ProtoMember(2)] public string? ArmyTag  { get; set; }
     }
 
     [ProtoContract]
     public class CharacterVisualsUpdated : Event
     {
-        [ProtoMember(1)] public ulong                          CharacterGuid                  { get; set; }
-        [ProtoMember(2)] public CharacterAndBattleframeVisuals CharacterAndBattleframeVisuals { get; set; }
+        [ProtoMember(1)] public ulong                           CharacterGuid                  { get; set; }
+        [ProtoMember(2)] public CharacterAndBattleframeVisuals? CharacterAndBattleframeVisuals { get; set; }
     }
 
     [ProtoContract]
@@ -157,8 +157,8 @@ namespace RIN.InternalAPI.Models
     [ProtoContract]
     public class LoadoutPerksUpdated : Event
     {
-        [ProtoMember(1)] public ulong  CharacterGuid { get; set; }
-        [ProtoMember(2)] public int    LoadoutId     { get; set; }
-        [ProtoMember(3)] public uint[] PerkSdbIds    { get; set; }
+        [ProtoMember(1)] public ulong   CharacterGuid { get; set; }
+        [ProtoMember(2)] public int     LoadoutId     { get; set; }
+        [ProtoMember(3)] public uint[]? PerkSdbIds    { get; set; }
     }
 }
