@@ -63,7 +63,7 @@ namespace RIN.InternalAPI.Services
                 return resp;
             }
 
-            var account = check.Account;
+            var account = check.Account!;
 
             resp.Authorized     = true;
             resp.Reason         = LoginAuthorizationReasons.OK;
@@ -147,7 +147,7 @@ namespace RIN.InternalAPI.Services
 
             var resp = new BattleframeProgressionResponse();
 
-            foreach (var battleframe in dbProgression)
+            foreach (var battleframe in dbProgression!)
             {
                 resp.Progression.Add(new BattleframeProgressionEntry
                 {

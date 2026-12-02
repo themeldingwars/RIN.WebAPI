@@ -24,7 +24,7 @@ namespace RIN.Core.ClientApi
 
         [JsonConverter(typeof(JsonStringEnumConverter))]
         public Events @event { get; set; }
-        public string action { get; set; }
+        public string action { get; set; } = string.Empty;
         public Data   data   { get; set; }
     }
 }

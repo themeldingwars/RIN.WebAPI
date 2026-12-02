@@ -12,7 +12,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> GetPersonalArmyApplications(long characterGuid)
+        public async Task<object?> GetPersonalArmyApplications(long characterGuid)
         {
             if (characterGuid != GetCid())
             {
@@ -30,7 +30,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> GetPersonalArmyInvites(long characterGuid)
+        public async Task<object?> GetPersonalArmyInvites(long characterGuid)
         {
             if (characterGuid != GetCid())
             {
@@ -48,7 +48,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> GetLeaderboardResult(
+        public async Task<object?> GetLeaderboardResult(
             long characterGuid,
             int leaderboardId,
             [FromQuery] bool army_list = false,
@@ -144,7 +144,7 @@ namespace RIN.WebAPI.Controllers
                 return false;
             }
 
-            IEnumerable<JsonElement> entries = list.ValueKind switch
+            IEnumerable<JsonElement>? entries = list.ValueKind switch
             {
                 JsonValueKind.Array  => list.EnumerateArray(),
                 JsonValueKind.Object => list.EnumerateObject().Select(property => property.Value),

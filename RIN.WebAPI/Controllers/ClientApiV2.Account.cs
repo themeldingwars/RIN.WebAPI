@@ -116,7 +116,7 @@ namespace RIN.WebAPI.Controllers
             var uid = HttpUtility.UrlDecode(GetRed5Sig().UID.ToString());
             var loginResult = await Db.GetLoginData(uid);
 
-            long accountID = loginResult.account_id;
+            long accountID = loginResult!.account_id;
             bool success = await Db.UpdateLanguage(accountID, request.language);
 
             if (success)

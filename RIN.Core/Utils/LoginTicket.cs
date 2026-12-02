@@ -41,7 +41,7 @@ namespace RIN.Core.Utils
         /// payload is not the expected shape. Returns rather than throws: the bytes arrive over the network
         /// and can be anything.
         /// </summary>
-        public static byte[] TryDecodePayload(byte[] payload)
+        public static byte[]? TryDecodePayload(byte[] payload)
         {
             if (payload == null || payload.Length != PrefixBytes.Length + SECRET_LENGTH)
                 return null;
@@ -57,7 +57,7 @@ namespace RIN.Core.Utils
         /// the login path needs this (the game server sends the payload directly); it is for support tooling
         /// and tests that start from a ticket copied out of a log.
         /// </summary>
-        public static byte[] PayloadFromBase64(string ticket)
+        public static byte[]? PayloadFromBase64(string ticket)
         {
             if (string.IsNullOrWhiteSpace(ticket))
                 return null;
@@ -86,7 +86,7 @@ namespace RIN.Core.Utils
         /// Constant-time compare of a presented secret against the stored one. The hash is only the lookup
         /// key; this is the actual check, so it compares the raw bytes.
         /// </summary>
-        public static bool SecretsMatch(byte[] presented, byte[] stored)
+        public static bool SecretsMatch(byte[] presented, byte[]? stored)
         {
             if (presented == null || presented.Length != SECRET_LENGTH)
                 return false;

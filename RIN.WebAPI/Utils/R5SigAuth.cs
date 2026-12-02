@@ -79,12 +79,12 @@ namespace RIN.WebAPI.Utils
             return Red5Sig.Verify(secret, header, body.GetBuffer().AsSpan(0, (int)body.Length), DateTimeOffset.UtcNow, maxClockSkew);
         }
 
-        private static string GetHeader(HttpRequest request)
+        private static string? GetHeader(HttpRequest request)
         {
             return request.Headers.TryGetValue(Auth.SIG_HEADER_NAME, out StringValues header) ? header.FirstOrDefault() : null;
         }
 
-        private ObjectResult CreateError(string code, string msg = null)
+        private ObjectResult CreateError(string code, string? msg = null)
         {
             var error         = new Error(code, msg);
             var result        = new ObjectResult(error);

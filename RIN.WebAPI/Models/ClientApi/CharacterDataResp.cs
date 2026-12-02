@@ -2,8 +2,8 @@
 {
     public class CharacterDataResp
     {
-        public string Key { get; set; }
-        public string Namespace { get; set; }
-        public string Value { get; set; }
+        public string Key { get; set; } = string.Empty;
+        public string Namespace { get; set; } = string.Empty;
+        public string Value { get; set; } = string.Empty;
     }
 }

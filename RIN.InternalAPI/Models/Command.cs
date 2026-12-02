@@ -196,7 +196,7 @@ namespace RIN.InternalAPI.Models
         [ProtoMember(1)] public ulong CharacterGuid { get; set; }
         [ProtoMember(2)] public int LoadoutId { get; set; }
         [ProtoMember(3)] public int ChassisId { get; set; }
-        [ProtoMember(4)] public PlayerBattleframeVisuals Visuals { get; set; }
+        [ProtoMember(4)] public PlayerBattleframeVisuals? Visuals { get; set; }
         [ProtoMember(5)] public List<CharacterLoadoutSlotEntry> SlottedItems { get; set; } = new();
     }
 

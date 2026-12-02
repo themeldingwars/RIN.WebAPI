@@ -23,16 +23,16 @@ namespace RIN.Core.DB
     public class LoginTicketCheck
     {
         public LoginTicketStatus  Status  { get; set; }
-        public LoginTicketAccount Account { get; set; }
+        public LoginTicketAccount? Account { get; set; }
     }
 
     // Query row for a ticket lookup.
     public class LoginTicketRow
     {
-        public long   account_id      { get; set; }
-        public bool   is_dev          { get; set; }
-        public short  character_limit { get; set; }
-        public byte[] login_ticket    { get; set; }
+        public long    account_id      { get; set; }
+        public bool    is_dev          { get; set; }
+        public short   character_limit { get; set; }
+        public byte[]? login_ticket    { get; set; }
     }
 
     // The character a ticket holder wants to play
@@ -43,6 +43,6 @@ namespace RIN.Core.DB
         public bool   is_dev         { get; set; }
         public bool   is_active      { get; set; }
         public bool   is_deleted     { get; set; }
-        public string name           { get; set; }
+        public string name           { get; set; } = string.Empty;
     }
 }

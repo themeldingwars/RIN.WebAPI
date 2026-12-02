@@ -42,9 +42,9 @@ namespace RIN.Core.DB
                     throw exception;
                 });
 
-            if (inserted.Any())
+            if (inserted!.Any())
             {
-                return inserted.First();
+                return inserted!.First();
             }
 
             return await GetBattleframeId(characterId, battleframeSdId);
@@ -94,7 +94,7 @@ namespace RIN.Core.DB
             return await SetCharacterCurrentBattleframe(charId, battleframeId.Value);
         }
 
-        public async Task<IEnumerable<BattleframeProgressionRow>> GetBattleframeProgression(long characterGuid)
+        public async Task<IEnumerable<BattleframeProgressionRow>?> GetBattleframeProgression(long characterGuid)
         {
             const string SQL = @"
                 SELECT id, battleframe_sdb_id, level, current_xp, lifetime_xp,

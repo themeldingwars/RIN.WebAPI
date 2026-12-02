@@ -9,7 +9,7 @@ public class TmwBadRequestObjectResult : BadRequestObjectResult
     public TmwBadRequestObjectResult(ModelStateDictionary modelState) : base(modelState)
     {
         var allErrors = modelState
-            .SelectMany(kvp => kvp.Value.Errors.Select(e => e.ErrorMessage))
+            .SelectMany(kvp => kvp.Value!.Errors.Select(e => e.ErrorMessage))
             .Aggregate((current, next) => $"{current}\n{next}");
 
         Value = new Error
