@@ -19,6 +19,7 @@
   - The inventory with its own schema and a gRPC service for the GameServer
   - Unlocks such as battleframes and titles
   - Garage chassis items, warpaints, patterns and decals
+  - Give every loadout its frame's default warpaint, existing loadouts get it through a migration
 - Social and Economy
   - Armies
   - Friends lists with requests and presence
@@ -43,3 +44,4 @@
 - A signed request could act on a character of another account
 - Account creation swallowed its errors
 - Several stubs returned invalid JSON or an empty body the client couldn't parse
+- The character list showed other bodysuit and glow colors than the game for some warpaints
