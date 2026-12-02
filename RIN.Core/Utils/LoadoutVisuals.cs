@@ -127,7 +127,7 @@ namespace RIN.Core.Utils
             return set;
         }
 
-        private static JsonDocument ParseJsonArray(string json)
+        private static JsonDocument? ParseJsonArray(string json)
         {
             try
             {
@@ -193,7 +193,7 @@ namespace RIN.Core.Utils
         /// <summary>
         /// The four dials of a pattern as the web API's transform array: the same fixed point the game wire carries.
         /// </summary>
-        public static List<int> PatternToWire(List<float> transform)
+        public static List<int> PatternToWire(List<float>? transform)
         {
             var values = new List<int>(PatternTransformValues);
 

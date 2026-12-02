@@ -111,7 +111,7 @@ namespace RIN.Core.DB
                     migrations        = new List<int>()
                 };
 
-                if ((result.visuals as byte[]).Length > 0) {
+                if ((result.visuals as byte[])!.Length > 0) {
                     var charaterVisuals = Serializer.Deserialize<CharacterVisuals>((result.visuals as byte[]).AsSpan());
 
                     charaterVisuals.ornaments ??= new List<WebId>();

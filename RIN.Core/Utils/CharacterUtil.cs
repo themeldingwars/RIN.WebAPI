@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Runtime.CompilerServices;
+using System.Text.RegularExpressions;
 using RIN.Core.Common;
 using RIN.Core.DB;
 using RIN.Core.Models;
@@ -40,7 +41,8 @@ namespace RIN.Core.Utils
             var genderStr = gender switch
             {
                 0 => "male",
-                1 => "female"
+                1 => "female",
+                _ => throw new SwitchExpressionException(gender)
             };
 
             return genderStr;
@@ -72,7 +74,7 @@ namespace RIN.Core.Utils
             return !ValidChars.IsMatch(name);
         }
 
-        public static CharacterVisuals UpdateCharacterVisualsFromGarage(CharacterVisuals cv, PlayerVisualLoadout updates, NewCharaterColors colors)
+        public static CharacterVisuals UpdateCharacterVisualsFromGarage(CharacterVisuals cv, PlayerVisualLoadout updates, NewCharaterColors? colors)
         {
             cv.race             = updates.race;
             cv.gender           = updates.gender;
@@ -85,13 +87,13 @@ namespace RIN.Core.Utils
             if (cv.skin_color!.id != updates.skin_color_id)
             {
                 cv.skin_color.id = updates.skin_color_id;
-                cv.skin_color.value!.color = colors.SkinColor;
+                cv.skin_color.value!.color = colors!.SkinColor;
             }
 
             if (cv.eye_color!.id != updates.eye_color_id)
             {
                 cv.eye_color.id = updates.eye_color_id;
-                cv.eye_color.value!.color = colors.EyeColor;
+                cv.eye_color.value!.color = colors!.EyeColor;
             }
 
             if (cv.hair!.id != updates.hair_id)
@@ -107,19 +109,19 @@ namespace RIN.Core.Utils
             if (cv.hair_color!.id != updates.hair_color_id)
             {
                 cv.hair_color.id                   = updates.hair_color_id;
-                cv.hair_color.value!.color         = colors.HairColor;
-                cv.hair.color!.value               = colors.HairColor;
+                cv.hair_color.value!.color         = colors!.HairColor;
+                cv.hair.color!.value               = colors!.HairColor;
 
                 cv.facial_hair.id                  = updates.hair_color_id;
-                cv.facial_hair.color!.value        = colors.HairColor;
-                cv.facial_hair_color!.value!.color = colors.HairColor;
+                cv.facial_hair.color!.value        = colors!.HairColor;
+                cv.facial_hair_color!.value!.color = colors!.HairColor;
             }
 
             cv.head_accessories ??= new List<WebIdValueColor>();
             cv.head_accessories.Clear();
             foreach (var accessory in updates.head_accessories)
             {
-                cv.head_accessories.Add(new WebIdValueColor(accessory.remote_id, colors.HairColor));
+                cv.head_accessories.Add(new WebIdValueColor(accessory.remote_id, colors!.HairColor));
             }
 
             cv.ornaments.Clear();
