@@ -74,7 +74,7 @@ public partial class DB
         return pageResults;
     }
 
-    private async Task<Leaderboard> GetLeaderboardList(int page, int perPage)
+    private async Task<Leaderboard?> GetLeaderboardList(int page, int perPage)
     {
         const string SELECT_SQL = @"
                 SELECT
@@ -116,7 +116,7 @@ public partial class DB
         return pageResults;
     }
 
-    public async Task<LeaderboardResult> GetLeaderboardResult(int leaderboardId, long characterGuid)
+    public async Task<LeaderboardResult?> GetLeaderboardResult(int leaderboardId, long characterGuid)
     {
         const string SELECT_SQL = @"
             WITH LeaderboardData AS (

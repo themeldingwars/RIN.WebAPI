@@ -13,7 +13,7 @@ namespace RIN.Core.DB
         protected DbConnectionSettings Config;
         protected readonly ILogger    Logger;
 
-        public    string ConnStr;
+        public    string ConnStr = string.Empty;
         protected bool   LogDbTimes;
 
         public DbBase(IOptions<DbConnectionSettings> config, ILogger<DbBase> logger)
@@ -36,7 +36,7 @@ namespace RIN.Core.DB
             }
         }
 
-        public async Task<T> DBCall<T>(Func<NpgsqlConnection, Task<T>> context, Action<Exception> onError = null!, [CallerMemberName] string functionName = null)
+        public async Task<T?> DBCall<T>(Func<NpgsqlConnection, Task<T>> context, Action<Exception> onError = null!, [CallerMemberName] string? functionName = null)
         {
             try {
                 var             sw   = Stopwatch.StartNew();

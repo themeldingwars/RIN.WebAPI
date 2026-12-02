@@ -35,7 +35,7 @@ namespace RIN.WebAPI.Controllers
 
         [HttpGet("characters/{characterGuid}/garage_slots")]
         [R5SigAuthRequired]
-        public async Task<IEnumerable<GarageSlot>> GarageSlots(long characterGuid)
+        public async Task<IEnumerable<GarageSlot>?> GarageSlots(long characterGuid)
         {
             return await Db.GetGarageSlots(characterGuid);
         }
@@ -85,16 +85,16 @@ namespace RIN.WebAPI.Controllers
                 });
             }
 
-            foreach (var info in await SDB.GetOrnamentsInfoList())
+            foreach (var info in (await SDB.GetOrnamentsInfoList())!)
                 AddProduct(info.id, "ornaments", info.lang_name, 0, 171201);
 
-            foreach (var info in await SDB.GetWarpaintsInfoList())
+            foreach (var info in (await SDB.GetWarpaintsInfoList())!)
                 AddProduct(info.id, "warpaints", info.lang_name, 1, 0);
 
-            foreach (var info in await SDB.GetCziPatternsInfoList())
+            foreach (var info in (await SDB.GetCziPatternsInfoList())!)
                 AddProduct(info.id, "czi_patterns", info.lang_name, 1, 0);
 
-            foreach (var info in await SDB.GetTattooDecalsInfoList())
+            foreach (var info in (await SDB.GetTattooDecalsInfoList())!)
                 AddProduct(info.id, "decals", info.lang_name, 1, 0);
 
             return items;

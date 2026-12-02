@@ -147,7 +147,7 @@ namespace RIN.InternalAPI.Services
 
             var resp = new BattleframeProgressionResponse();
 
-            foreach (var battleframe in dbProgression)
+            foreach (var battleframe in dbProgression!)
             {
                 resp.Progression.Add(new BattleframeProgressionEntry
                 {
