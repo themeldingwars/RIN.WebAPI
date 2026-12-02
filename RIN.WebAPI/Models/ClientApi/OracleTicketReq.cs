@@ -3,6 +3,6 @@
     public class OracleTicketReq
     {
         public int    ver   { get; set; }
-        public string build { get; set; }
+        public string build { get; set; } = string.Empty;
     }
 }

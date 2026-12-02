@@ -2,6 +2,6 @@
 {
     public class ServerListReq
     {
-        public string build { get; set; }
+        public string build { get; set; } = string.Empty;
     }
 }

@@ -2,7 +2,7 @@
 {
     public class CaisStatus
     {
-        public string state      { get; set; }
+        public string state      { get; set; } = string.Empty;
         public long   duration   { get; set; }
         public long   expires_at { get; set; }
     }

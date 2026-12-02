@@ -2,7 +2,7 @@
 {
     public class ValidateNameReq
     {
-        public string name { get; set; }
-        public string lang { get; set; }
+        public string name { get; set; } = string.Empty;
+        public string lang { get; set; } = string.Empty;
     }
 }
