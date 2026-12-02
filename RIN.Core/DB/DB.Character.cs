@@ -78,7 +78,7 @@ namespace RIN.Core.DB
 						                        ON Battleframes.id = webapi.""Characters"".current_battleframe_guid
 		                        WHERE webapi.""Characters"".account_id = @accountId";
 
-            var results = await DBCall(async conn => conn.Query<dynamic>(SELECT_SQL, new {accountId}));
+            var results = (await DBCall(async conn => conn.Query<dynamic>(SELECT_SQL, new {accountId})))!;
 
             var chars = new List<Character>(results.Count());
             foreach (var result in results)
@@ -349,7 +349,7 @@ namespace RIN.Core.DB
 
             var select_results = await DBCall(async conn => conn.Query<dynamic>(SELECT_SQL, new { name, unique_name }));
 
-            if (select_results.Count() == 0)
+            if (select_results!.Count() == 0)
             {
                 return true;
             }
@@ -373,10 +373,10 @@ namespace RIN.Core.DB
 
             var results = await DBCall(async conn => await conn.QueryAsync<dynamic>(selectSql, new { characterGuid, armyGuid }));
 
-            return results.Any();
+            return results!.Any();
         }
 
-        public async Task<IEnumerable<ArmyApplication>> GetPersonalArmyApplications(long characterGuid)
+        public async Task<IEnumerable<ArmyApplication>?> GetPersonalArmyApplications(long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT id, a.name AS army_name, army_guid, character_guid, message, 'apply' as direction
@@ -387,7 +387,7 @@ namespace RIN.Core.DB
             return await DBCall(async conn => await conn.QueryAsync<ArmyApplication>(SELECT_SQL, new {characterGuid}));
         }
 
-        public async Task<IEnumerable<ArmyApplication>> GetPersonalArmyInvites(long characterGuid)
+        public async Task<IEnumerable<ArmyApplication>?> GetPersonalArmyInvites(long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT id, a.name AS army_name, army_guid, character_guid, message, 'invite' AS direction

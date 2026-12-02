@@ -31,7 +31,7 @@ namespace RIN.WebAPI.Controllers
             resp.characters = await Db.GetCharactersForAccount(loginResult.account_id);
 
             var accountMTX        = await Db.GetAccountMTXData(loginResult.account_id);
-            resp.rb_balance       = accountMTX.rb_balance;
+            resp.rb_balance       = accountMTX!.rb_balance;
             resp.name_change_cost = accountMTX.name_change_cost;
 
             await ApplyBattleframeVisuals(resp.characters);
@@ -45,7 +45,7 @@ namespace RIN.WebAPI.Controllers
             if (withVisuals.Count == 0)
                 return;
 
-            var sets = (await Db.GetBattleframeVisualSets(withVisuals.Select(c => c.character_guid).ToArray())).ToList();
+            var sets = (await Db.GetBattleframeVisualSets(withVisuals.Select(c => c.character_guid).ToArray()))!.ToList();
             var setsByCharacter = sets.GroupBy(s => s.character_guid).ToDictionary(g => g.Key, g => g.First());
 
             var chassisIds = withVisuals
@@ -54,7 +54,7 @@ namespace RIN.WebAPI.Controllers
                 .Distinct()
                 .ToArray();
 
-            var frameDefaults = (await SDB.GetBattleframeDefaultPalettes(chassisIds))
+            var frameDefaults = (await SDB.GetBattleframeDefaultPalettes(chassisIds))!
                 .ToDictionary(d => (int) d.battleframe_sdb_id);
 
             var parsedSets  = new Dictionary<long, List<LoadoutVisualEntry>>();
@@ -79,7 +79,7 @@ namespace RIN.WebAPI.Controllers
                 if (paletteId != 0)
                     paletteIds.Add(paletteId);
 
-            var palettes = (await SDB.GetWarpaintPalettesInfo(paletteIds.Select(id => (int) id).ToArray()))
+            var palettes = (await SDB.GetWarpaintPalettesInfo(paletteIds.Select(id => (int) id).ToArray()))!
                 .ToDictionary(p => p.id);
 
             foreach (var character in withVisuals)

@@ -12,7 +12,7 @@ namespace RIN.WebAPI.Controllers
     {
         [HttpGet("armies")]
         [R5SigAuthRequired]
-        public async Task<PageResults<ArmyListItem>> GetArmies(
+        public async Task<PageResults<ArmyListItem>?> GetArmies(
             [FromQuery] int page = 1,
             [FromQuery] int per_page = 11,
             [FromQuery] string q = "")
@@ -194,7 +194,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> AddArmyRank(long armyGuid, [FromBody] AddArmyRankReq req)
+        public async Task<object?> AddArmyRank(long armyGuid, [FromBody] AddArmyRankReq req)
         {
             if (!await Db.ArmyMemberHasPermission(armyGuid, GetCid(), ArmyPermission.can_edit))
             {
@@ -292,7 +292,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> GetArmyMembers(
+        public async Task<object?> GetArmyMembers(
             long armyGuid,
             [FromQuery] int page = 1,
             [FromQuery] int per_page = 100
@@ -315,7 +315,7 @@ namespace RIN.WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         // todo: string characterGuid is temporary workaround, because on login the client sends it as `nil`
-        public async Task<object> GetArmyRankForMember(long armyGuid, string characterGuid)
+        public async Task<object?> GetArmyRankForMember(long armyGuid, string characterGuid)
         {
             var isValid = long.TryParse(characterGuid, out var charGuid);
 
@@ -422,7 +422,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
-        public async Task<object> GetArmyApplications(long armyGuid)
+        public async Task<object?> GetArmyApplications(long armyGuid)
         {
             if (!await Db.ArmyMemberHasPermission(armyGuid, GetCid(), ArmyPermission.can_invite))
             {
