@@ -6,7 +6,7 @@ namespace RIN.Core.Common
     public class WebIdValueColor
     {
         [ProtoMember(1)] public int      id    { get; set; }
-        [ProtoMember(2)] public WebColor value { get; set; }
+        [ProtoMember(2)] public WebColor? value { get; set; }
 
         public WebIdValueColor()
         {

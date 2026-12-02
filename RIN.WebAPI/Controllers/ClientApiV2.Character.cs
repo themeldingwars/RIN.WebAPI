@@ -91,7 +91,7 @@ namespace RIN.WebAPI.Controllers
                 parsedSets.TryGetValue(character.character_guid, out var parsed);
 
                 LoadoutVisuals.Build(parsed ?? new List<LoadoutVisualEntry>(), palettes, frameDefault)
-                            .ApplyTo(character.visuals);
+                            .ApplyTo(character.visuals!);
             }
         }
 

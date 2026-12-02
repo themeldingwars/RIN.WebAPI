@@ -11,7 +11,7 @@ public class Leaderboard : PageResults<LeaderboardResult>
 public class LeaderboardResult
 {
     public string? name           { get; set; }
-    public string  rank           { get; set; }
-    public string  character_name { get; set; }
-    public string  current_value  { get; set; }
+    public string  rank           { get; set; } = string.Empty;
+    public string? character_name { get; set; }
+    public string  current_value  { get; set; } = string.Empty;
 }

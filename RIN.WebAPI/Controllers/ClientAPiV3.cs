@@ -61,7 +61,7 @@ namespace RIN.WebAPI.Controllers
         {
             var items = new List<TradeItem>();
 
-            void AddProduct(int remoteId, string remoteType, string name, int amount, int priceId)
+            void AddProduct(int remoteId, string remoteType, string? name, int amount, int priceId)
             {
                 items.Add(new TradeItem
                 {

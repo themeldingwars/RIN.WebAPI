@@ -4,7 +4,7 @@
     {
         public long      id             { get; set; }
         public long      army_guid      { get; set; }
-        public string    name           { get; set; }
+        public string    name           { get; set; } = string.Empty;
         public bool      is_commander   { get; set; }
         public bool      can_invite     { get; set; }
         public bool      can_kick       { get; set; }
