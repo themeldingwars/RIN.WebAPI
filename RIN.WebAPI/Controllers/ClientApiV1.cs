@@ -113,7 +113,7 @@ namespace RIN.WebAPI.Controllers
             using var tx = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled);
 
             var loginResult = await Db.GetLoginData(GetUid());
-            var delete_result = await Db.SetPendingDeleteCharacterById(loginResult.account_id, characterGuid);
+            var delete_result = await Db.SetPendingDeleteCharacterById(loginResult!.account_id, characterGuid);
 
             tx.Complete();
 
@@ -154,15 +154,15 @@ namespace RIN.WebAPI.Controllers
             var loginResult = await Db.GetLoginData(GetUid()); // temp
 
             var genderInt  = CharacterUtil.GenderStrToNum(reqData.gender);
-            var visuals    = CharacterUtil.CreateVisualsObj(colors, DEFAULT_RACE, genderInt, reqData.eye_color_id, reqData.skin_color_id, reqData.hair_color_id, reqData.voice_set, reqData.head, reqData.head_accessory_a);
+            var visuals    = CharacterUtil.CreateVisualsObj(colors!, DEFAULT_RACE, genderInt, reqData.eye_color_id, reqData.skin_color_id, reqData.hair_color_id, reqData.voice_set, reqData.head, reqData.head_accessory_a);
             var visualBlob = MiscUtils.ToProtoBuffByteArray(visuals);
 
             using (var tx = new TransactionScope(TransactionScopeAsyncFlowOption.Enabled))
             {
-                var charId    = await Db.CreateNewCharacter(loginResult.account_id, reqData.name, reqData.is_dev, reqData.voice_set, genderInt, visualBlob);
+                var charId    = await Db.CreateNewCharacter(loginResult!.account_id, reqData.name, reqData.is_dev, reqData.voice_set, genderInt, visualBlob);
                 var bfVisuals = PlayerBattleframeVisuals.CreateDefault();
                 var bfId      = await Db.EnsureBattleframeRecord(charId, reqData.start_class_id, bfVisuals);
-                await Db.SetCharacterCurrentBattleframe(charId, bfId.Value);
+                await Db.SetCharacterCurrentBattleframe(charId, bfId!.Value);
 
                 tx.Complete();
             }
@@ -193,7 +193,7 @@ namespace RIN.WebAPI.Controllers
 
         [HttpPost("oracle/ticket")]
         [R5SigAuthRequired]
-        public async Task<ActionResult<OracleTicket>> OracleTicket(OracleTicketReq req)
+        public async Task<ActionResult<OracleTicket>?> OracleTicket(OracleTicketReq req)
         {
             var loginResult = await Db.GetLoginData(GetUid());
             if (loginResult == null)

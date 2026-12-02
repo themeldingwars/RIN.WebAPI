@@ -27,7 +27,7 @@ namespace RIN.WebAPI.Controllers
             };
 
             var loginResult = await Db.GetLoginData(GetUid()); // temp
-            resp.is_dev     = loginResult.is_dev;
+            resp.is_dev     = loginResult!.is_dev;
             resp.characters = await Db.GetCharactersForAccount(loginResult.account_id);
 
             var accountMTX        = await Db.GetAccountMTXData(loginResult.account_id);
@@ -100,7 +100,7 @@ namespace RIN.WebAPI.Controllers
         public async Task<object> Undelete(long characterGuid)
         {
             var loginResult = await Db.GetLoginData(GetUid());
-            var restore_result = await Db.UndeleteCharacterById(loginResult.account_id, characterGuid);
+            var restore_result = await Db.UndeleteCharacterById(loginResult!.account_id, characterGuid);
 
             if (restore_result.code == Error.Codes.SUCCESS)
             {
