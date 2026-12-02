@@ -86,7 +86,7 @@ namespace RIN.Core.Utils
         /// Constant-time compare of a presented secret against the stored one. The hash is only the lookup
         /// key; this is the actual check, so it compares the raw bytes.
         /// </summary>
-        public static bool SecretsMatch(byte[] presented, byte[] stored)
+        public static bool SecretsMatch(byte[] presented, byte[]? stored)
         {
             if (presented == null || presented.Length != SECRET_LENGTH)
                 return false;

@@ -76,25 +76,25 @@ namespace RIN.Core.Utils
         {
             cv.race             = updates.race;
             cv.gender           = updates.gender;
-            cv.voice_set.id     = updates.voice_set_id;
-            cv.head.id          = updates.head_id;
-            cv.lip_color.id     = updates.lip_color_id;
-            cv.facial_hair.id   = updates.facial_hair_color_id;
-            cv.eyes.id          = updates.eye_id;
+            cv.voice_set!.id    = updates.voice_set_id;
+            cv.head!.id         = updates.head_id;
+            cv.lip_color!.id    = updates.lip_color_id;
+            cv.facial_hair!.id  = updates.facial_hair_color_id;
+            cv.eyes!.id         = updates.eye_id;
 
-            if (cv.skin_color.id != updates.skin_color_id)
+            if (cv.skin_color!.id != updates.skin_color_id)
             {
                 cv.skin_color.id = updates.skin_color_id;
-                cv.skin_color.value.color = colors.SkinColor;
+                cv.skin_color.value!.color = colors.SkinColor;
             }
 
-            if (cv.eye_color.id != updates.eye_color_id)
+            if (cv.eye_color!.id != updates.eye_color_id)
             {
                 cv.eye_color.id = updates.eye_color_id;
-                cv.eye_color.value.color = colors.EyeColor;
+                cv.eye_color.value!.color = colors.EyeColor;
             }
 
-            if (cv.hair.id != updates.hair_id)
+            if (cv.hair!.id != updates.hair_id)
             {
                 cv.hair.id = updates.hair_id;
             }
@@ -104,15 +104,15 @@ namespace RIN.Core.Utils
                 cv.facial_hair.id = updates.facial_hair_id;
             }
 
-            if (cv.hair_color.id != updates.hair_color_id)
+            if (cv.hair_color!.id != updates.hair_color_id)
             {
-                cv.hair_color.id                  = updates.hair_color_id;
-                cv.hair_color.value.color         = colors.HairColor;
-                cv.hair.color.value               = colors.HairColor;
+                cv.hair_color.id                   = updates.hair_color_id;
+                cv.hair_color.value!.color         = colors.HairColor;
+                cv.hair.color!.value               = colors.HairColor;
 
-                cv.facial_hair.id                 = updates.hair_color_id;
-                cv.facial_hair.color.value        = colors.HairColor;
-                cv.facial_hair_color.value.color  = colors.HairColor;
+                cv.facial_hair.id                  = updates.hair_color_id;
+                cv.facial_hair.color!.value        = colors.HairColor;
+                cv.facial_hair_color!.value!.color = colors.HairColor;
             }
 
             cv.head_accessories ??= new List<WebIdValueColor>();

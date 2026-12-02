@@ -4,7 +4,7 @@
     {
         public Error() { }
 
-        public Error(string errorCode, string errorMsg = null)
+        public Error(string errorCode, string? errorMsg = null)
         {
             code    = errorCode;
             message = errorMsg;
@@ -66,8 +66,8 @@
             public bool silent { get; set; } = false;
         }
 
-        public string    code     { get; set; }
-        public string    message  { get; set; }
+        public string    code     { get; set; } = string.Empty;
+        public string?   message  { get; set; }
         public ErrorData err_data { get; set; } = new ErrorData();
     }
 }

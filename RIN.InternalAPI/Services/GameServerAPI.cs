@@ -63,7 +63,7 @@ namespace RIN.InternalAPI.Services
                 return resp;
             }
 
-            var account = check.Account;
+            var account = check.Account!;
 
             resp.Authorized     = true;
             resp.Reason         = LoginAuthorizationReasons.OK;
