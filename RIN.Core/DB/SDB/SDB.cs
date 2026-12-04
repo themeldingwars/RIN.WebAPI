@@ -33,6 +33,30 @@ namespace RIN.Core.DB.SDB
             return result.FirstOrDefault();
         }
 
+        // The client drops start_class_id when no frame was picked, which a second visit to the creator allows.
+        // Falls back to the first starting loadout and throws when the SDB has none.
+        public async Task<int> GetStartingBattleframeId(int requestedFrameId)
+        {
+            const string SELECT_SQL = @"SELECT frame_id FROM sdb.""dbcharacter::CharCreateLoadout""
+                WHERE is_starting_loadout = 1 AND is_dev = 0
+                ORDER BY CASE WHEN frame_id = @requestedFrameId THEN 0 ELSE 1 END, id
+                LIMIT 1;";
+
+            var result = await DBCall(conn => conn.QueryAsync<int>(SELECT_SQL, new { requestedFrameId }),
+                exception => Logger.LogError($"Error looking up starting battleframe for requested frame {requestedFrameId} due to: {exception}"));
+
+            var frameId = result?.FirstOrDefault() ?? 0;
+            if (frameId == 0)
+                throw new InvalidOperationException($"No starting loadout found for requested start class {requestedFrameId}");
+
+            if (requestedFrameId == 0)
+                Logger.LogWarning("The client didn't send a start_class_id, using {Fallback}", frameId);
+            else if (frameId != requestedFrameId)
+                Logger.LogWarning("Requested start class {Requested} is not a starting loadout, using {Fallback}", requestedFrameId, frameId);
+
+            return frameId;
+        }
+
         public async Task<IEnumerable<CosmeticInfo>> GetOrnamentsInfoList()
         {
             const string SELECT_SQL = @"SELECT ornaments.id, lang.english AS lang_name, display_flags, ""Usage"" AS ""usage""
