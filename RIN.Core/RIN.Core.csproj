@@ -12,7 +12,7 @@
     <PackageReference Include="FauFau" Version="2.0.10" />
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
     <PackageReference Include="Npgsql" Version="10.0.4" />
-    <PackageReference Include="protobuf-net" Version="3.4.40" />
+    <PackageReference Include="protobuf-net" Version="3.4.51" />
     <PackageReference Include="Serilog.AspNetCore" Version="10.0.0" />
     <PackageReference Include="Serilog.Sinks.OpenTelemetry" Version="4.2.0" />
     <PackageReference Include="Npgsql.OpenTelemetry" Version="10.0.4" />
