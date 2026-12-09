@@ -59,6 +59,7 @@ CurrencyExchangeSettings.Register(builder.Services, builder.Configuration);
 // Add services to the container.
 builder.Services.AddSingleton<DB>();
 builder.Services.AddSingleton<SDB>();
+builder.Services.AddSingleton<StoreCatalog>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
