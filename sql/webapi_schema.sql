@@ -2,7 +2,7 @@
 -- PostgreSQL database dump
 --
 
-\restrict N7OGRyLAdxVzFG66ABehchkL2arOqZy6F4DaRx1V9c00zB1QCG25qnzkRwn7hpM
+\restrict cksy7Ol9dEcDkmXxB83Rd8YnD0QKdZVL455u0M3fGDdeqbeN1n5rBfA57ed9qsv
 
 -- Dumped from database version 18.6
 -- Dumped by pg_dump version 18.6
@@ -1407,7 +1407,6 @@ CREATE TABLE webapi."CharacterCurrencyDeliveries" (
 
 ALTER TABLE webapi."CharacterCurrencyDeliveries" OWNER TO tmwadmin;
 
-
 --
 -- Name: CharacterCurrencyDeliveries_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
 --
@@ -1441,7 +1440,6 @@ CREATE TABLE webapi."CharacterCurrencyExchanges" (
 
 
 ALTER TABLE webapi."CharacterCurrencyExchanges" OWNER TO tmwadmin;
-
 
 --
 -- Name: CharacterCurrencyExchanges_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
@@ -2105,7 +2103,6 @@ CREATE TABLE webapi."RedBeanExchangeOrders" (
 
 ALTER TABLE webapi."RedBeanExchangeOrders" OWNER TO tmwadmin;
 
-
 --
 -- Name: RedBeanExchangeOrders_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
 --
@@ -2136,7 +2133,6 @@ CREATE TABLE webapi."RedBeanExchangeTrades" (
 
 ALTER TABLE webapi."RedBeanExchangeTrades" OWNER TO tmwadmin;
 
-
 --
 -- Name: RedBeanExchangeTrades_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
 --
@@ -2150,6 +2146,56 @@ ALTER TABLE webapi."RedBeanExchangeTrades" ALTER COLUMN id ADD GENERATED ALWAYS 
     CACHE 1
 );
 
+
+--
+-- Name: StorePurchases; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."StorePurchases" (
+    id bigint NOT NULL,
+    account_id bigint NOT NULL,
+    character_guid bigint NOT NULL,
+    product_id integer NOT NULL,
+    price_id integer NOT NULL,
+    sdb_type text NOT NULL,
+    sdb_id integer NOT NULL,
+    quantity integer NOT NULL,
+    amount integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    CONSTRAINT "StorePurchases_amount" CHECK ((amount >= 0)),
+    CONSTRAINT "StorePurchases_quantity" CHECK ((quantity > 0))
+);
+
+
+ALTER TABLE webapi."StorePurchases" OWNER TO tmwadmin;
+
+--
+-- Name: StorePurchases_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE webapi."StorePurchases" ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME webapi."StorePurchases_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: StoreWishlist; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."StoreWishlist" (
+    character_guid bigint NOT NULL,
+    sdb_type text NOT NULL,
+    sdb_id integer NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE webapi."StoreWishlist" OWNER TO tmwadmin;
 
 --
 -- Name: VipData; Type: TABLE; Schema: webapi; Owner: tmwadmin
@@ -2661,6 +2707,22 @@ ALTER TABLE ONLY webapi."RedBeanExchangeTrades"
 
 
 --
+-- Name: StorePurchases StorePurchases_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."StorePurchases"
+    ADD CONSTRAINT "StorePurchases_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: StoreWishlist StoreWishlist_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."StoreWishlist"
+    ADD CONSTRAINT "StoreWishlist_pkey" PRIMARY KEY (character_guid, sdb_type, sdb_id);
+
+
+--
 -- Name: WalletChargePayments WalletChargePayments_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -2882,6 +2944,13 @@ CREATE INDEX idx_red_bean_exchange_trades_sell ON webapi."RedBeanExchangeTrades"
 
 
 --
+-- Name: idx_store_purchases_character; Type: INDEX; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE INDEX idx_store_purchases_character ON webapi."StorePurchases" USING btree (character_guid, created_at);
+
+
+--
 -- Name: idx_wallet_charge_payments_character; Type: INDEX; Schema: webapi; Owner: tmwadmin
 --
 
@@ -3043,22 +3112,6 @@ ALTER TABLE ONLY webapi."Battleframes"
 
 
 --
--- Name: CharacterCurrencyDeliveries character_currency_deliveries_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
---
-
-ALTER TABLE ONLY webapi."CharacterCurrencyDeliveries"
-    ADD CONSTRAINT character_currency_deliveries_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
-
-
---
--- Name: CharacterCurrencyExchanges character_currency_exchanges_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
---
-
-ALTER TABLE ONLY webapi."CharacterCurrencyExchanges"
-    ADD CONSTRAINT character_currency_exchanges_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
-
-
---
 -- Name: CharacterLoadoutPerks CharacterLoadoutPerks_loadout_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -3107,11 +3160,19 @@ ALTER TABLE ONLY webapi."BattleframePreviousUpgrades"
 
 
 --
--- Name: ArmyMembers character_guid; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+-- Name: CharacterCurrencyDeliveries character_currency_deliveries_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
-ALTER TABLE ONLY webapi."ArmyMembers"
-    ADD CONSTRAINT character_guid FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid);
+ALTER TABLE ONLY webapi."CharacterCurrencyDeliveries"
+    ADD CONSTRAINT character_currency_deliveries_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: CharacterCurrencyExchanges character_currency_exchanges_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterCurrencyExchanges"
+    ADD CONSTRAINT character_currency_exchanges_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
 
 
 --
@@ -3128,6 +3189,14 @@ ALTER TABLE ONLY webapi."CharacterFriends"
 
 ALTER TABLE ONLY webapi."CharacterFriends"
     ADD CONSTRAINT character_friends_friend_guid_fkey FOREIGN KEY (friend_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: ArmyMembers character_guid; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."ArmyMembers"
+    ADD CONSTRAINT character_guid FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid);
 
 
 --
@@ -3192,6 +3261,46 @@ ALTER TABLE ONLY webapi."CharacterResources"
 
 ALTER TABLE ONLY webapi."CharacterUnlocks"
     ADD CONSTRAINT character_unlocks_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: RedBeanExchangeOrders red_bean_exchange_orders_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."RedBeanExchangeOrders"
+    ADD CONSTRAINT red_bean_exchange_orders_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: RedBeanExchangeTrades red_bean_exchange_trades_buy_order_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."RedBeanExchangeTrades"
+    ADD CONSTRAINT red_bean_exchange_trades_buy_order_id_fkey FOREIGN KEY (buy_order_id) REFERENCES webapi."RedBeanExchangeOrders"(id) ON DELETE CASCADE;
+
+
+--
+-- Name: RedBeanExchangeTrades red_bean_exchange_trades_sell_order_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."RedBeanExchangeTrades"
+    ADD CONSTRAINT red_bean_exchange_trades_sell_order_id_fkey FOREIGN KEY (sell_order_id) REFERENCES webapi."RedBeanExchangeOrders"(id) ON DELETE CASCADE;
+
+
+--
+-- Name: StorePurchases store_purchases_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."StorePurchases"
+    ADD CONSTRAINT store_purchases_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: StoreWishlist store_wishlist_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."StoreWishlist"
+    ADD CONSTRAINT store_wishlist_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
 
 
 --
@@ -3267,30 +3376,6 @@ ALTER TABLE ONLY webapi."NewCharacterTemplateResources"
 
 
 --
--- Name: RedBeanExchangeOrders red_bean_exchange_orders_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
---
-
-ALTER TABLE ONLY webapi."RedBeanExchangeOrders"
-    ADD CONSTRAINT red_bean_exchange_orders_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
-
-
---
--- Name: RedBeanExchangeTrades red_bean_exchange_trades_buy_order_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
---
-
-ALTER TABLE ONLY webapi."RedBeanExchangeTrades"
-    ADD CONSTRAINT red_bean_exchange_trades_buy_order_id_fkey FOREIGN KEY (buy_order_id) REFERENCES webapi."RedBeanExchangeOrders"(id) ON DELETE CASCADE;
-
-
---
--- Name: RedBeanExchangeTrades red_bean_exchange_trades_sell_order_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
---
-
-ALTER TABLE ONLY webapi."RedBeanExchangeTrades"
-    ADD CONSTRAINT red_bean_exchange_trades_sell_order_id_fkey FOREIGN KEY (sell_order_id) REFERENCES webapi."RedBeanExchangeOrders"(id) ON DELETE CASCADE;
-
-
---
 -- Name: VipData vipdata_accounts_account_id_fk; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -3310,5 +3395,5 @@ ALTER TABLE ONLY webapi."WalletChargePayments"
 -- PostgreSQL database dump complete
 --
 
-\unrestrict N7OGRyLAdxVzFG66ABehchkL2arOqZy6F4DaRx1V9c00zB1QCG25qnzkRwn7hpM
+\unrestrict cksy7Ol9dEcDkmXxB83Rd8YnD0QKdZVL455u0M3fGDdeqbeN1n5rBfA57ed9qsv
 
