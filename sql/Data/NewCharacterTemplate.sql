@@ -14,6 +14,8 @@
 --                         Accord frames get the SDB's elite reward loadouts (CharCreateLoadout
 --                         286 to 290), Recluse slots the BD-L5 Pilum (bio crossbow), Tigerclaw
 --                         the F38 Nebula (fusion cannon) and Arsenal the Necro LMG.
+--                         It also has the advanced frame HKMs the capture lacks: Eruption,
+--                         Overload, Supercharge and Mighty Charge.
 --
 --
 -- PostgreSQL database dump
@@ -693,6 +695,10 @@ COPY webapi."NewCharacterTemplateItems" (template_item_id, sdb_id, sub_inventory
 573	98136	4	3	1000	1
 574	106444	4	3	1000	1
 575	114316	4	3	1000	1
+576	123588	4	2	1000	1
+577	123604	4	2	1000	1
+578	123496	4	2	1000	1
+579	143274	4	2	1000	1
 1	77067	2	0	0	3
 2	77067	2	0	0	3
 3	77067	2	0	0	3
