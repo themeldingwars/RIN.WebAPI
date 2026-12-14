@@ -107,6 +107,21 @@ namespace RIN.Core.DB.SDB
             return result;
         }
 
+        // web_icon_id is the asset id of the item's PNG icon in the client's assetdb, items without one are left out
+        public async Task<Dictionary<int, int>> GetItemWebIcons(int[] itemSdbIds)
+        {
+            if (itemSdbIds == null || itemSdbIds.Length == 0)
+                return new Dictionary<int, int>();
+
+            const string SELECT_SQL = @"SELECT sdb_id::int, web_icon_id::int
+                FROM sdb.""dbitems::RootItem""
+                WHERE sdb_id = ANY(@itemSdbIds) AND web_icon_id > 0";
+
+            var result = await DBCall(conn => conn.QueryAsync<(int sdb_id, int web_icon_id)>(SELECT_SQL, new { itemSdbIds }));
+
+            return result?.ToDictionary(row => row.sdb_id, row => row.web_icon_id) ?? new Dictionary<int, int>();
+        }
+
         public async Task<Dictionary<int, int>> GetPerkModuleCosts(int[] perkSdbIds)
         {
             if (perkSdbIds == null || perkSdbIds.Length == 0)
