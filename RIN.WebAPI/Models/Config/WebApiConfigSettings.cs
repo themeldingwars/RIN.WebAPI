@@ -10,5 +10,8 @@
 
         // Drop folder to stream assets from. Empty disables asset streaming.
         public string StreamingAssetsPath { get; set; } = "StreamingAssets";
+
+        // The client's system\assetdb, the store takes its item icons from it. Empty shows placeholders instead.
+        public string AssetDbPath { get; set; } = string.Empty;
     }
 }
