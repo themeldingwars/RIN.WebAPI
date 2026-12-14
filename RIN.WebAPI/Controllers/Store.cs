@@ -57,6 +57,9 @@ namespace RIN.WebAPI.Controllers
         [HttpGet("images/{name}")]
         public IActionResult Image(string name) => ServeFile(Catalog.ImagePath(name));
 
+        [HttpGet("icons/{webIconId:int}.png")]
+        public IActionResult Icon(int webIconId) => ServeFile(Catalog.IconPath(webIconId));
+
         // products.json is what the dashboard shows as ads, products what the page lists
         [HttpGet("products.json")]
         [HttpGet("products")]
@@ -67,7 +70,7 @@ namespace RIN.WebAPI.Controllers
 
             var cid      = GetCid();
             var wishlist = cid != 0 ? await Db.GetStoreWishlist(cid) : null;
-            return Json(Catalog.Products(WebConfig.BaseURL, wishlist));
+            return Json(await Catalog.Products(WebConfig.BaseURL, wishlist));
         }
 
         [HttpGet("categories")]
