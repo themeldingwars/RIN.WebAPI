@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>Red Bean Store</title>
+<link rel="stylesheet" href="/store/store.css">
+</head>
+<body>
+<div id="store">
+  <div class="panel title_panel">
+    <span class="title">Red Bean Store</span>
+    <span class="close_btn" data-action="close" title="Close"></span>
+  </div>
+  <div class="panel main_panel">
+    <div class="sidebar">
+      <div class="search">
+        <input type="text" id="search" placeholder="search">
+        <span class="clear_search" data-action="clear-search"></span>
+      </div>
+      <ul id="categories" class="category_list"></ul>
+      <h2>Filter Items</h2>
+      <ul id="filters" class="filter_list"></ul>
+      <div id="balance" class="balance"><span id="balance_amount">-</span><i class="rb"></i></div>
+    </div>
+    <div class="content">
+      <div class="content_header">
+        <h1 id="view_title"></h1>
+        <select id="sort">
+          <option value="featured">Featured</option>
+          <option value="name">Name</option>
+          <option value="price">Price</option>
+          <option value="newest">Newest First</option>
+        </select>
+      </div>
+      <div id="products" class="products"></div>
+      <div id="empty" class="empty">Nothing here.</div>
+      <div id="loading" class="loading">Loading the store...</div>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="modal_background">
+  <div class="modal_container">
+    <div class="panel title_panel">
+      <span id="modal_title" class="title"></span>
+      <span class="close_btn" data-action="close-modal"></span>
+    </div>
+    <div class="panel modal_panel">
+      <div id="modal_image" class="picture large"></div>
+      <div class="details">
+        <h3 id="modal_name"></h3>
+        <p id="modal_category" class="category"></p>
+        <p id="modal_bundle_detail" class="detail"></p>
+        <select id="modal_bundles"></select>
+      </div>
+      <div class="clear"></div>
+      <p id="modal_description" class="description"></p>
+      <p id="modal_gender" class="error_msg"></p>
+      <div id="modal_purchase">
+        <div class="hr"></div>
+        <table class="purchase_table">
+          <tr><td>Current Balance:</td><td id="modal_balance"></td><td><i class="rb"></i></td></tr>
+          <tr><td>Item Price:</td><td id="modal_price"></td><td><i class="rb"></i></td></tr>
+          <tr class="after"><td>After Purchase:</td><td id="modal_after"></td><td><i class="rb"></i></td></tr>
+        </table>
+      </div>
+      <p id="modal_message" class="message"></p>
+      <div class="modal_buttons">
+        <span id="modal_wishlist" class="wishlist_link" data-action="wishlist"></span>
+        <span id="modal_cancel" class="btn btn_red" data-action="close-modal">Cancel</span>
+        <span id="modal_buy" class="btn btn_green" data-action="buy">Confirm Purchase</span>
+        <span id="modal_ok" class="btn btn_green" data-action="close-modal">OK</span>
+      </div>
+      <p id="modal_instructions" class="instructions"></p>
+    </div>
+  </div>
+</div>
+
+<script src="/store/store.js"></script>
+</body>
+</html>

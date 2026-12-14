@@ -5,14 +5,15 @@ using RIN.WebAPI.Models;
 
 namespace RIN.WebAPI.Utils
 {
-    // The Red Bean store as a 1962 client cached it: the page, its assets and its catalog, products.json,
-    // categories.json and packages.json, all under store/ in the streaming assets. images/ holds the product images
-    // that were on Red 5's CDN, by file name.
+    // The Red Bean store: our own page and the catalog of December 2014 ship in Store/ next to the binaries. A store/
+    // folder in the streaming assets can replace the catalog files and add the original product pictures.
     //
-    //   store\_index.html (or index.html)   the page, every path in it is rewritten to /store
-    //   store\assets\...                    scripts, styles and the page's own images
-    //   store\images\<name>                 product images, a missing one shows the page's "no image" picture
-    //   store\products.json                 the catalog, read again when the file changes
+    //   Store\index.html, store.css, store.js   the page
+    //   Store\catalog\products.json             the catalog, categories.json next to it
+    //   <streaming assets>\store\products.json  replaces the shipped one, read again when the file changes
+    //   <streaming assets>\store\images\<name>  product pictures under the file names of Red 5's CDN
+    //
+    // A product without a picture shows the page's placeholder.
     public sealed class StoreCatalog
     {
         public const string RequestPath = "/store";
@@ -24,62 +25,77 @@ namespace RIN.WebAPI.Utils
         // Bought once and then shown as owned, the client keys them like the unlocks it gets from the game server
         private static readonly HashSet<string> UnlockSdbTypes = ["ornaments", "decals", "warpaints", "czi_patterns"];
 
+        private static readonly HashSet<string> PageFiles = ["index.html", "store.css", "store.js"];
+
         private static readonly string[] ImageFields = ["preview_image", "overview_image", "special_preview_image", "special_overview_image"];
 
-        private readonly string? Root;
+        private readonly string  BuiltIn;
+        private readonly string? Override;
         private readonly object  Sync = new();
 
+        private string?    ProductsPath;
         private DateTime   ProductsWrittenAt;
         private JsonArray? CachedProducts;
 
         public StoreCatalog(IOptions<WebApiConfigSettings> config, IWebHostEnvironment environment)
         {
+            BuiltIn = Path.Combine(AppContext.BaseDirectory, "Store");
+
             var streamingAssets = config.Value.StreamingAssetsPath;
             if (!string.IsNullOrWhiteSpace(streamingAssets))
-                Root = Path.Combine(Path.GetFullPath(streamingAssets, environment.ContentRootPath), "store");
+                Override = Path.Combine(Path.GetFullPath(streamingAssets, environment.ContentRootPath), "store");
         }
 
-        public bool IsAvailable => Root != null && File.Exists(Path.Combine(Root, "products.json"));
+        public bool IsAvailable => CatalogPath("products.json") != null && PagePath("index.html") != null;
 
-        public string? PagePath => Root == null
-            ? null
-            : new[] { "index.html", "_index.html" }.Select(name => Path.Combine(Root, name)).FirstOrDefault(File.Exists);
-
-        // Null when the path leaves the store folder or the file doesn't exist
-        public string? FilePath(string folder, string relative)
+        public string? PagePath(string name)
         {
-            if (Root == null)
+            var path = Path.Combine(BuiltIn, name);
+            return PageFiles.Contains(name) && File.Exists(path) ? path : null;
+        }
+
+        // A picture someone put into the streaming assets, null when the name leaves the folder or doesn't exist
+        public string? ImagePath(string name)
+        {
+            if (Override == null)
                 return null;
 
-            var baseDir = Path.GetFullPath(Path.Combine(Root, folder)) + Path.DirectorySeparatorChar;
-            var path    = Path.GetFullPath(Path.Combine(baseDir, relative));
+            var baseDir = Path.GetFullPath(Path.Combine(Override, "images")) + Path.DirectorySeparatorChar;
+            var path    = Path.GetFullPath(Path.Combine(baseDir, name));
             return path.StartsWith(baseDir, StringComparison.OrdinalIgnoreCase) && File.Exists(path) ? path : null;
         }
 
         public JsonNode? Read(string name)
         {
-            var path = Root == null ? null : Path.Combine(Root, name);
-            return path != null && File.Exists(path) ? JsonNode.Parse(File.ReadAllText(path)) : null;
+            var path = CatalogPath(name);
+            return path != null ? JsonNode.Parse(File.ReadAllText(path)) : null;
         }
 
-        // The products the store sells, as the page expects them, with the images pointing at baseUrl
+        // The products the store sells, with image_url pointing at a picture or nothing, and image_kind telling the
+        // page which one it is
         public JsonArray Products(string baseUrl, IReadOnlyCollection<StoreWishlistRow>? wishlist = null)
         {
+            var source = LoadProducts();
+
             var products = new JsonArray();
-            var noImage  = NoImageUrls(baseUrl);
-            foreach (var source in LoadProducts())
+            foreach (var product in source.OfType<JsonObject>())
             {
-                if (source is not JsonObject product || IsHidden(product))
+                if (IsHidden(product))
                     continue;
 
                 var copy = (JsonObject)product.DeepClone();
+                var (url, kind) = Image(baseUrl, copy);
+                copy["image_url"]  = url;
+                copy["image_kind"] = kind;
+
+                // The in-game dashboard shows these as ads
                 foreach (var field in ImageFields)
-                    copy[field] = ImageUrl(baseUrl, (string?)copy[field], field.Contains("overview") ? noImage.overview : noImage.preview);
+                    copy[field] = url;
 
                 if (copy["display_items"] is JsonArray items)
                 {
                     foreach (var item in items.OfType<JsonObject>())
-                        item["icon_url"] = ImageUrl(baseUrl, (string?)item["icon_url"], "");
+                        item["icon_url"] = string.Empty;
                 }
 
                 var sdbType = (string?)copy["sdb_type"];
@@ -128,6 +144,31 @@ namespace RIN.WebAPI.Utils
             return false;
         }
 
+        private (string url, string kind) Image(string baseUrl, JsonObject product)
+        {
+            foreach (var field in ImageFields)
+            {
+                var original = (string?)product[field];
+                if (string.IsNullOrEmpty(original))
+                    continue;
+
+                var name = original[(original.LastIndexOf('/') + 1)..];
+                if (ImagePath(name) != null)
+                    return ($"{baseUrl}{RequestPath}/images/{Uri.EscapeDataString(name)}", "picture");
+            }
+
+            return (string.Empty, "none");
+        }
+
+        private string? CatalogPath(string name)
+        {
+            if (Override != null && File.Exists(Path.Combine(Override, name)))
+                return Path.Combine(Override, name);
+
+            var builtIn = Path.Combine(BuiltIn, "catalog", name);
+            return File.Exists(builtIn) ? builtIn : null;
+        }
+
         private static bool IsHidden(JsonObject product)
             => (bool?)product["active"] != true
             || (bool?)product["approved"] != true
@@ -144,43 +185,22 @@ namespace RIN.WebAPI.Utils
 
         private JsonArray LoadProducts()
         {
-            var path = Root == null ? null : Path.Combine(Root, "products.json");
-            if (path == null || !File.Exists(path))
+            var path = CatalogPath("products.json");
+            if (path == null)
                 return [];
 
             lock (Sync)
             {
                 var writtenAt = File.GetLastWriteTimeUtc(path);
-                if (CachedProducts == null || writtenAt != ProductsWrittenAt)
+                if (CachedProducts == null || path != ProductsPath || writtenAt != ProductsWrittenAt)
                 {
                     CachedProducts    = JsonNode.Parse(File.ReadAllText(path)) as JsonArray ?? [];
+                    ProductsPath      = path;
                     ProductsWrittenAt = writtenAt;
                 }
 
                 return CachedProducts;
             }
-        }
-
-        private string ImageUrl(string baseUrl, string? url, string fallback)
-        {
-            if (string.IsNullOrEmpty(url))
-                return url ?? string.Empty;
-
-            var name = url[(url.LastIndexOf('/') + 1)..];
-            return FilePath("images", name) != null ? $"{baseUrl}{RequestPath}/images/{Uri.EscapeDataString(name)}" : fallback;
-        }
-
-        // The page ships pictures for products without one, under hashed names
-        private (string preview, string overview) NoImageUrls(string baseUrl)
-        {
-            var assets = Root == null ? null : Path.Combine(Root, "assets");
-            string Find(string prefix)
-            {
-                var file = assets != null && Directory.Exists(assets) ? Directory.EnumerateFiles(assets, prefix + "*").FirstOrDefault() : null;
-                return file == null ? string.Empty : $"{baseUrl}{RequestPath}/assets/{Path.GetFileName(file)}";
-            }
-
-            return (Find("no_image_preview_en"), Find("no_image_overview_en"));
         }
     }
 }
