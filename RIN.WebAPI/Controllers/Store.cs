@@ -11,18 +11,12 @@ using RIN.WebAPI.Utils;
 namespace RIN.WebAPI.Controllers
 {
     // The Red Bean store, the client's store_host. The client shows the page in its own browser and answers the
-    // page's questions about the wallet, inventory and unlocks itself, from what the game server sent it. Only the
-    // catalog, the account and the purchases come from here.
+    // page's questions about the wallet, inventory and unlocks itself through window.Red5, from what the game server
+    // sent it. Only the page, the catalog, the account and the purchases come from here.
     [ApiController]
     [Route("store")]
     public class Store : TmwController
     {
-        // Every root-relative path the page uses, it was served from the root of store.firefallthegame.com
-        private static readonly string[] RootPaths =
-        [
-            "assets", "products", "categories", "packages", "cafe/", "api/v1/", "vip\"", "vending_tokens\"", "billing/", "product_overview\""
-        ];
-
         private static readonly FileExtensionContentTypeProvider ContentTypes = new();
 
         private readonly WebApiConfigSettings WebConfig;
@@ -47,21 +41,21 @@ namespace RIN.WebAPI.Controllers
         [HttpGet("product_overview")]
         public IActionResult Page()
         {
-            var page = Catalog.PagePath;
-            if (page == null || !Catalog.IsAvailable)
+            if (!Catalog.IsAvailable)
             {
-                Logger.LogWarning("The Red Bean store was opened, but there's no store in the streaming assets");
+                Logger.LogWarning("The Red Bean store was opened, but its page or catalog is missing next to RIN");
                 return Content(UnavailablePage, "text/html", Encoding.UTF8);
             }
 
-            return Content(RewritePaths(System.IO.File.ReadAllText(page)), "text/html", Encoding.UTF8);
+            return PhysicalFile(Catalog.PagePath("index.html")!, "text/html; charset=utf-8");
         }
 
-        [HttpGet("assets/{**path}")]
-        public IActionResult Asset(string path) => ServeFile("assets", path);
+        [HttpGet("store.css")]
+        [HttpGet("store.js")]
+        public IActionResult PageFile() => ServeFile(Catalog.PagePath(Path.GetFileName(Request.Path.Value ?? string.Empty)));
 
         [HttpGet("images/{name}")]
-        public IActionResult Image(string name) => ServeFile("images", name);
+        public IActionResult Image(string name) => ServeFile(Catalog.ImagePath(name));
 
         // products.json is what the dashboard shows as ads, products what the page lists
         [HttpGet("products.json")]
@@ -151,30 +145,13 @@ namespace RIN.WebAPI.Controllers
             return Json(new JsonObject { ["success"] = saved });
         }
 
-        private IActionResult ServeFile(string folder, string relative)
+        private IActionResult ServeFile(string? path)
         {
-            var path = Catalog.FilePath(folder, relative);
             if (path == null)
                 return NotFound();
 
             var contentType = ContentTypes.TryGetContentType(path, out var type) ? type : "application/octet-stream";
-            var extension   = Path.GetExtension(path);
-            if (extension is ".js" or ".css" or ".html")
-                return Content(RewritePaths(System.IO.File.ReadAllText(path)), contentType, Encoding.UTF8);
-
             return PhysicalFile(path, contentType);
-        }
-
-        private static string RewritePaths(string text)
-        {
-            var sb = new StringBuilder(text);
-            foreach (var path in RootPaths)
-            {
-                foreach (var prefix in new[] { "\"", "'", "(" })
-                    sb.Replace(prefix + "/" + path, prefix + StoreCatalog.RequestPath + "/" + path);
-            }
-
-            return sb.ToString();
         }
 
         private IActionResult Json(JsonNode node) => Content(node.ToJsonString(), "application/json", Encoding.UTF8);
@@ -191,7 +168,7 @@ namespace RIN.WebAPI.Controllers
         private const string UnavailablePage = """
             <!DOCTYPE html>
             <html><body style="background:#111;color:#ddd;font-family:sans-serif;text-align:center;padding-top:20%">
-            <h2>The Red Bean store isn't set up on this server.</h2>
+            <h2>The Red Bean store is missing on this server.</h2>
             <p>Press Escape to close it.</p>
             </body></html>
             """;

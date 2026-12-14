@@ -39,6 +39,11 @@
     </ItemGroup>
 
     <ItemGroup>
+      <Content Remove="Store\**" />
+      <Content Include="Store\**" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    </ItemGroup>
+
+    <ItemGroup>
       <ProjectReference Include="..\RIN.Core\RIN.Core.csproj" />
     </ItemGroup>
 
