@@ -337,13 +337,17 @@
         $("modal_cancel").style.display = forSale ? "inline-block" : "none";
         $("modal_ok").style.display = forSale ? "none" : "inline-block";
 
+        // The balance and the owned state can arrive after the dialog opened, so these follow them
+        if (state.stateMessage)
+            setMessage("", "");
         if (p.owned && !$("modal_message").innerHTML)
-            setMessage("You already own this. It can be bought only once.", "");
+            setMessage("You already own this. It can be bought only once.", "", true);
         else if (forSale && after < 0 && !$("modal_message").innerHTML)
-            setMessage("You don't have enough Red Beans to buy this.", "error");
+            setMessage("You don't have enough Red Beans to buy this.", "error", true);
     }
 
-    function setMessage(text, kind) {
+    function setMessage(text, kind, fromState) {
+        state.stateMessage = !!fromState;
         $("modal_message").innerHTML = escapeHtml(text);
         $("modal_message").className = "message " + kind;
     }
