@@ -73,18 +73,7 @@ namespace RIN.WebAPI.Controllers
                 reason = new List<string>()
             };
 
-            if (nameData.name.Length > ServerDefaults.CharaterNameMaxLength) data.reason.Add(Error.Codes.ERR_NAME_TOO_LONG);
-            if (nameData.name.Length < ServerDefaults.CharaterNameMinLength) data.reason.Add(Error.Codes.ERR_NAME_TOO_SHORT);
-
-            if (data.reason.Count == 0 && Char.IsDigit(nameData.name[0]))
-            {
-                data.reason.Add(Error.Codes.ERR_NAME_STARTS_WITH_NUMBER);
-            }
-
-            if (data.reason.Count == 0 && CharacterUtil.IsInvalidCharactersInName(nameData.name))
-            {
-                data.reason.Add(Error.Codes.ERR_INVALID_CHARACTER);
-            }
+            data.reason.AddRange(CharacterCreationRules.GetNameErrors(nameData.name, ServerDefaults.CharaterNameMinLength, ServerDefaults.CharaterNameMaxLength));
 
             // TODO: Check if name is blocked (reserved or contains profanity)
             // Both of these checks most likely should use new database tables that contains a list of blocked names
@@ -150,9 +139,24 @@ namespace RIN.WebAPI.Controllers
             // TODO: Validate item inputs like heads etc
             const byte DEFAULT_RACE = 0;
 
-            var colors      = await Sdb.GetNewCharactersColors(reqData.eye_color_id, reqData.skin_color_id, reqData.hair_color_id);
             var loginResult = await Db.GetLoginData(GetUid()); // temp
 
+            var nameErrors = CharacterCreationRules.GetNameErrors(reqData.name, ServerDefaults.CharaterNameMinLength, ServerDefaults.CharaterNameMaxLength);
+            if (nameErrors.Count > 0)
+                return ReturnError(Error.Codes.ERR_NAME_INVALID, "That name can't be used");
+
+            if (!await Db.CheckIfNameIsFree(reqData.name))
+                return ReturnError(Error.Codes.ERR_NAME_IN_USE, "That name is taken");
+
+            var characterCount = await Db.CountCharactersForAccount(loginResult!.account_id);
+            if (characterCount == null)
+                return ReturnError(Error.Codes.ERR_UNKNOWN, "Could not count the characters on the account");
+
+            if (!CharacterCreationRules.HasFreeSlot(characterCount.Value, loginResult.character_limit, ServerDefaults.CharaterLimitPerAccount))
+                // No code on purpose, character creation only shows the message when the code is empty, and the client has no text for a full account.
+                return ReturnError("", "No free character slot");
+
+            var colors     = await Sdb.GetNewCharactersColors(reqData.eye_color_id, reqData.skin_color_id, reqData.hair_color_id);
             var genderInt  = CharacterUtil.GenderStrToNum(reqData.gender);
             var visuals    = CharacterUtil.CreateVisualsObj(colors!, DEFAULT_RACE, genderInt, reqData.eye_color_id, reqData.skin_color_id, reqData.hair_color_id, reqData.voice_set, reqData.head, reqData.head_accessory_a);
             var visualBlob = MiscUtils.ToProtoBuffByteArray(visuals);

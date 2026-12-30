@@ -338,6 +338,13 @@ namespace RIN.Core.DB
             return new Error() { code = Error.Codes.SUCCESS };
         }
 
+        public async Task<int?> CountCharactersForAccount(long accountId)
+        {
+            const string SELECT_SQL = @"SELECT COUNT(*)::int FROM webapi.""Characters"" WHERE account_id = @accountId";
+
+            return await DBCall(conn => conn.QuerySingleAsync<int?>(SELECT_SQL, new { accountId }));
+        }
+
         public async Task<bool> CheckIfNameIsFree(string name)
         {
             string unique_name = name.ToUpper();

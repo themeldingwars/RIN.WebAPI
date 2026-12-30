@@ -137,11 +137,7 @@ namespace RIN.WebAPI.Controllers
         [R5SigAuthRequired]
         public async Task<object> CharacterSlots()
         {
-            var resp = new List<LockedSlots>();
-            resp.Add(new LockedSlots() { rb_cost = 0 });
-            resp.Add(new LockedSlots() { rb_cost = 0 });
-            resp.Add(new LockedSlots() { rb_cost = 0 });
-            return resp;
+            return Enumerable.Range(0, CharacterCreationRules.UnlockableSlots).Select(_ => new LockedSlots { rb_cost = 0 }).ToList();
         }
 
         // Process the character slot unlocked purchase
