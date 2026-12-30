@@ -334,6 +334,7 @@ namespace RIN.WebAPI.Controllers
         }
 
         [HttpPut("armies/{armyGuid}/members/batch_rank")]
+        [R5SigAuthRequired]
         [ProducesResponseType(StatusCodes.Status200OK)]
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<object> UpdateArmyRanksOfMembers(long armyGuid, [FromBody] UpdateArmyRanksOfMembersReq req)

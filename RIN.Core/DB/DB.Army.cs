@@ -437,12 +437,15 @@ namespace RIN.Core.DB
         {
             var initiatorRankPosition = await GetArmyRankPosition(armyGuid, initiatorGuid);
 
+            // The new rank has to be one of the army's own, and like a kick it only reaches members ranked below the initiator
             const string UPDATE_SQL = @"
                 UPDATE webapi.""ArmyMembers"" am
                 SET army_rank_id = @rankId
-                FROM webapi.""ArmyRanks"" ar
-                WHERE ar.army_rank_id = @rankId AND ar.position > 1 AND ar.position >= @initiatorRankPosition
-                AND am.army_guid = @armyGuid AND character_guid = ANY(@characterGuids);";
+                FROM webapi.""ArmyRanks"" ar, webapi.""ArmyRanks"" cur
+                WHERE ar.army_rank_id = @rankId AND ar.army_guid = @armyGuid
+                AND ar.position > 1 AND ar.position >= @initiatorRankPosition
+                AND cur.army_rank_id = am.army_rank_id AND cur.position > @initiatorRankPosition
+                AND am.army_guid = @armyGuid AND am.character_guid = ANY(@characterGuids);";
 
             var result = await DBCall(
                 async conn => await conn.ExecuteAsync(UPDATE_SQL, new { armyGuid, initiatorRankPosition, rankId, characterGuids })
