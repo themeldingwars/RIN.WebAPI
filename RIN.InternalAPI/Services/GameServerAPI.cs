@@ -56,6 +56,7 @@ namespace RIN.InternalAPI.Services
                 resp.Reason = check?.Status switch {
                     LoginTicketStatus.Malformed => LoginAuthorizationReasons.TICKET_MALFORMED,
                     LoginTicketStatus.Unknown   => LoginAuthorizationReasons.TICKET_UNKNOWN,
+                    LoginTicketStatus.Expired   => LoginAuthorizationReasons.TICKET_EXPIRED,
                     _                           => LoginAuthorizationReasons.DB_ERROR
                 };
 

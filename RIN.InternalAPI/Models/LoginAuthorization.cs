@@ -28,6 +28,7 @@ namespace RIN.InternalAPI.Models
         public const string OK                       = "OK";
         public const string TICKET_MALFORMED         = "TICKET_MALFORMED";          // not base64, no header, or wrong length
         public const string TICKET_UNKNOWN           = "TICKET_UNKNOWN";            // well formed, but no account holds it
+        public const string TICKET_EXPIRED           = "TICKET_EXPIRED";            // the account's, but older than LoginTicket.Lifetime
         public const string CHARACTER_NOT_FOUND      = "CHARACTER_NOT_FOUND";
         public const string CHARACTER_NOT_ON_ACCOUNT = "CHARACTER_NOT_ON_ACCOUNT";
         public const string CHARACTER_DELETED        = "CHARACTER_DELETED";

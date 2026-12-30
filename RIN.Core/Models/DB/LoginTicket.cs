@@ -8,7 +8,8 @@ namespace RIN.Core.DB
         Error     = 0,
         Valid     = 1,
         Malformed = 2,
-        Unknown   = 3  // well formed, but no account holds that ticket
+        Unknown   = 3, // well formed, but no account holds that ticket
+        Expired   = 4  // the account's ticket, but older than LoginTicket.Lifetime
     }
 
     // The account a ticket belongs to.
@@ -33,6 +34,7 @@ namespace RIN.Core.DB
         public bool    is_dev          { get; set; }
         public short   character_limit { get; set; }
         public byte[]? login_ticket    { get; set; }
+        public DateTime? login_ticket_created_at { get; set; }
     }
 
     // The character a ticket holder wants to play
