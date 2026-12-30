@@ -35,8 +35,15 @@ namespace RIN.WebAPI.Controllers
 
         [HttpGet("characters/{characterGuid}/garage_slots")]
         [R5SigAuthRequired]
-        public async Task<IEnumerable<GarageSlot>?> GarageSlots(long characterGuid)
+        [ProducesResponseType(StatusCodes.Status200OK)]
+        [ProducesResponseType(StatusCodes.Status403Forbidden)]
+        public async Task<object?> GarageSlots(long characterGuid)
         {
+            if (characterGuid != GetCid())
+            {
+                return ReturnError(Error.Codes.ERR_UNKNOWN, "You can only view your own garage.", StatusCodes.Status403Forbidden);
+            }
+
             return await Db.GetGarageSlots(characterGuid);
         }
 
