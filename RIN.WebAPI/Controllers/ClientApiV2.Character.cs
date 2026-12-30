@@ -114,19 +114,29 @@ namespace RIN.WebAPI.Controllers
 
         [HttpGet("characters/{characterGuid}/visual_loadouts")]
         [R5SigAuthRequired]
-        public async Task<List<PlayerVisualLoadout>> VisualLoadouts(long characterGuid)
+        public async Task<object> VisualLoadouts(long characterGuid)
         {
+            if (characterGuid != GetCid())
+            {
+                return ReturnError(Error.Codes.ERR_UNKNOWN, "You can only view your own visual loadouts.", StatusCodes.Status403Forbidden);
+            }
+
             var playerLoadout = await Db.GetBasicCharacterAndVisualData(characterGuid);
             var loadout       = playerLoadout.visuals.AsPlayerVisualLoadout(characterGuid);
             var result        = new List<PlayerVisualLoadout> { loadout };
             return result;
         }
 
-        // TODO Verify ownership, and do purshaing for unowned items
+        // TODO: Do purchasing for unowned items
         [HttpPost("characters/{characterGuid}/visual_loadouts/{loadoutIdx}/purchase_and_update")]
         [R5SigAuthRequired]
         public async Task<object> PurchaseAndUpdateVisualLoadout(long characterGuid, int loadoutIdx, [FromBody] PlayerVisualLoadout updates)
         {
+            if (characterGuid != GetCid())
+            {
+                return ReturnError(Error.Codes.ERR_UNKNOWN, "You can only change your own visual loadouts.", StatusCodes.Status403Forbidden);
+            }
+
             var playerLoadout   = await Db.GetBasicCharacterAndVisualData(characterGuid);
             var colors          = await SDB.GetNewCharactersColors(updates.eye_color_id, updates.skin_color_id, updates.hair_color_id);
 
