@@ -113,12 +113,14 @@ namespace RIN.Core.DB
             return result;
         }
 
-        // Returns the account's ticket, minting one if it does not have one yet.
+        // Returns the account's ticket, minting one if it does not have one yet or its ticket is older than LoginTicket.ReuseFor.
         public async Task<string?> GetOrCreateLoginTicket(long accountId)
         {
             var existing = await GetLoginTicket(accountId);
             if (existing != null)
                 return existing;
+
+            var reuseCutoff = DateTime.UtcNow - LoginTicket.ReuseFor;
 
             for (var attempt = 0; attempt < 3; attempt++) {
                 var secret = LoginTicket.GenerateSecret();
@@ -129,8 +131,8 @@ namespace RIN.Core.DB
                             login_ticket_hash       = @hash,
                             login_ticket_created_at = current_timestamp
                       WHERE account_id     = @accountId
-                        AND login_ticket IS NULL",
-                    new { accountId, secret, hash = LoginTicket.Hash(secret) }));
+                        AND (login_ticket IS NULL OR login_ticket_created_at IS NULL OR login_ticket_created_at <= @reuseCutoff)",
+                    new { accountId, secret, hash = LoginTicket.Hash(secret), reuseCutoff }));
 
                 if (inserted > 0)
                     return LoginTicket.Encode(secret);
@@ -159,16 +161,19 @@ namespace RIN.Core.DB
             return updated > 0 ? LoginTicket.Encode(secret) : null;
         }
 
+        // The account's ticket while it can still be handed out, null once it is due to be replaced.
         public async Task<string?> GetLoginTicket(long accountId)
         {
-            const string SELECT_SQL = @"SELECT login_ticket
+            const string SELECT_SQL = @"SELECT login_ticket, login_ticket_created_at
                                         FROM webapi.""Accounts""
                                         WHERE account_id = @accountId
                                           AND login_ticket IS NOT NULL";
 
-            var raw = await DBCall(conn => conn.QueryFirstOrDefaultAsync<byte[]>(SELECT_SQL, new { accountId }));
+            var row = await DBCall(conn => conn.QueryFirstOrDefaultAsync<LoginTicketRow>(SELECT_SQL, new { accountId }));
 
-            return raw == null ? null : LoginTicket.Encode(raw);
+            return row?.login_ticket == null || LoginTicket.IsOlderThan(LoginTicket.ReuseFor, row.login_ticket_created_at, DateTime.UtcNow)
+                ? null
+                : LoginTicket.Encode(row.login_ticket);
         }
 
         // Takes the ticket payload the game server presented including the header. Strips the header, hashes the secret and looks the hash up. A
@@ -179,7 +184,7 @@ namespace RIN.Core.DB
             if (secret == null)
                 return new LoginTicketCheck { Status = LoginTicketStatus.Malformed };
 
-            const string SELECT_SQL = @"SELECT account_id, is_dev, character_limit, login_ticket
+            const string SELECT_SQL = @"SELECT account_id, is_dev, character_limit, login_ticket, login_ticket_created_at
                                         FROM webapi.""Accounts""
                                         WHERE login_ticket_hash = @hash";
 
@@ -195,6 +200,9 @@ namespace RIN.Core.DB
 
             if (!LoginTicket.SecretsMatch(secret, row.login_ticket))
                 return new LoginTicketCheck { Status = LoginTicketStatus.Unknown };
+
+            if (LoginTicket.IsOlderThan(LoginTicket.Lifetime, row.login_ticket_created_at, DateTime.UtcNow))
+                return new LoginTicketCheck { Status = LoginTicketStatus.Expired };
 
             return new LoginTicketCheck
             {
