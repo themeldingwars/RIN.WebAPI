@@ -452,7 +452,10 @@ namespace RIN.WebAPI.Controllers
                 );
             }
 
-            var result = await Db.ApproveArmyApplicationsOrInvites(armyGuid, GetCid(), applicationIds);
+            // Only the invited character can accept an invite
+            applicationIds = await Db.GetArmyApplicationIds(armyGuid, applicationIds);
+
+            var result = applicationIds.Length > 0 && await Db.ApproveArmyApplicationsOrInvites(armyGuid, GetCid(), applicationIds);
 
             return result ? new { } : ReturnError(Error.Codes.ERR_UNKNOWN, "Failed to approve army applications.");
         }
@@ -463,7 +466,7 @@ namespace RIN.WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<object> ApproveArmyApplicationOrInvite(long armyGuid, long id)
         {
-            if (await Db.HasInviteFromArmy(armyGuid, GetCid()))
+            if (await Db.IsOwnArmyInvite(armyGuid, id, GetCid()))
             {
                 return await Db.ApproveArmyApplicationsOrInvites(armyGuid, GetCid(), [id])
                     ? new { }
@@ -479,7 +482,10 @@ namespace RIN.WebAPI.Controllers
                 );
             }
 
-            var result = await Db.ApproveArmyApplicationsOrInvites(armyGuid, GetCid(), [id]);
+            // Only the invited character can accept an invite
+            var applicationIds = await Db.GetArmyApplicationIds(armyGuid, [id]);
+
+            var result = applicationIds.Length > 0 && await Db.ApproveArmyApplicationsOrInvites(armyGuid, GetCid(), applicationIds);
 
             return result ? new { } : ReturnError(Error.Codes.ERR_UNKNOWN, "Failed to approve army application.");
         }
@@ -510,7 +516,7 @@ namespace RIN.WebAPI.Controllers
         [ProducesResponseType(StatusCodes.Status403Forbidden)]
         public async Task<object> RejectArmyApplicationOrInvite(long armyGuid, long id)
         {
-            if (await Db.HasInviteFromArmyOrApplied(armyGuid, GetCid()))
+            if (await Db.IsOwnArmyApplicationOrInvite(armyGuid, id, GetCid()))
             {
                 return await Db.RejectArmyApplicationsOrInvites(armyGuid, [id])
                     ? new { }
