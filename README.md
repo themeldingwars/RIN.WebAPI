@@ -37,6 +37,15 @@ VTRemotePath = "https://localhost:5001/dl/vtex/static.vtex"
 AssetStreamPath = "https://localhost:5001/dl/AssetStream/"
 ```
 
+## Two-step login
+An account can ask for a code from an authenticator app on every new PC. The client has the code box built in: RIN answers its login with `ERR_INVALID_COOKIE`, the client asks for the code, trades it for a cookie at `accounts/get_cookie` and signs its calls with that cookie from then on. A PC stays trusted for 30 days after its last use and for 90 days at most.
+* Existing databases need `sql/Migrations/2026-12-30-two-step-login.sql` before RIN is updated.
+* Set `TwoStep:Key` (or the environment variable `TwoStep__Key`) to a random text of at least 32 characters, e.g. from `openssl rand -hex 32`. Keep it out of the repository and back it up: it encrypts the authenticator secrets, and every setup made with it stops working without it.
+* `TwoStep:Issuer` is the server's name in the authenticator app.
+* The client can't set two-step up, that needs a website that logs the player in and draws the QR code. `TwoStepController` has a placeholder for each of its routes and says what to call. **Until those are filled in nobody can turn two-step on.**
+* Wrong codes are limited per account and address. Behind a reverse proxy RIN sees the proxy's address for everyone, unless [forwarded headers](https://learn.microsoft.com/en-us/aspnet/core/host-and-deploy/proxy-load-balancer) are set up for it.
+* To help a player who lost both the phone and the backup codes, delete the account's rows in `webapi."TwoStep"` and `webapi."TrustedDevices"`.
+
 ## Contributing / Updating
 If you have made db changes run `sql/ExportSchema.bat` and check in the `webapi_schema.sql` file to make sure the schema changes are shared.
 

@@ -8,6 +8,7 @@
   - Create accounts and log in with the client's Red 5 signatures, checking their body hash and time
   - Hand out a login ticket per account, the GameServer authorizes a login through RIN.InternalAPI
   - Change the account's language
+  - Two-step login with an authenticator app for the game's own code box, with backup codes and trusted PCs. Setting it up needs a website, its routes are placeholders
 - Characters
   - Create, delete and restore characters, with the client's name rules and a deletion queue
   - Change a character's looks through New You

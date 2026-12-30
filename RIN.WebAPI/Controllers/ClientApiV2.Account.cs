@@ -3,6 +3,7 @@ using FauFau.Net.Web;
 using Microsoft.AspNetCore.Mvc;
 using RIN.Core;
 using RIN.WebAPI.Models.ClientApi;
+using RIN.WebAPI.Security;
 using RIN.WebAPI.Utils;
 
 namespace RIN.WebAPI.Controllers
@@ -29,6 +30,10 @@ namespace RIN.WebAPI.Controllers
             // Auth failed, password mismatch prob
             if (result != Red5Sig.VerifyResult.Valid)
                 return invalidLoginError;
+
+            // Makes the client ask for a code and call get_cookie
+            if (await TrustedDevices.NeedsCode(loginResult, GetRed5Sig1Str()))
+                return ReturnError(Error.Codes.ERR_INVALID_COOKIE, TrustedDevices.UNKNOWN_PC_MESSAGE, StatusCodes.Status403Forbidden);
 
             LoginEvents loginEvents = GetLoginEvents();
 
@@ -59,6 +64,32 @@ namespace RIN.WebAPI.Controllers
 
             return loginData;
         }
+
+        // Trades the code the player typed for a cookie the client signs with from then on.
+        // Not R5SigAuthRequired: that refuses a PC without a cookie, so the password's signature is checked here.
+        [HttpPost("accounts/get_cookie")]
+        public async Task<IActionResult> GetCookie([FromQuery] string? totp)
+        {
+            var loginResult = await Db.GetLoginData(GetUid());
+            if (loginResult == null || await R5SigAuth.VerifyRequest(Request, loginResult.secret, Config.Red5SigMaxClockSkew) != Red5Sig.VerifyResult.Valid)
+                return ReturnError(Error.Codes.ERR_INCORRECT_USERPASS, "Login failed, check your username and password");
+
+            var address          = HttpContext.Connection.RemoteIpAddress?.ToString() ?? "";
+            var (result, cookie) = await TrustedDevices.Trade(loginResult.account_id, totp, address);
+
+            return result switch
+            {
+                CodeResult.Ok      => Ok(new { cookie }),
+                CodeResult.TooMany => ReturnError(Error.Codes.ERR_INCORRECT_USERPASS, "Too many wrong codes, try again later", StatusCodes.Status403Forbidden),
+                _                  => ReturnError(Error.Codes.ERR_INCORRECT_USERPASS, "That code is not right", StatusCodes.Status403Forbidden),
+            };
+        }
+
+        // The code box's button to get a code by email
+        // TODO: Needs a way to send emails
+        [HttpPost("accounts/email_totp")]
+        public IActionResult EmailTotp()
+            => ReturnError(Error.Codes.ERR_UNKNOWN, "Codes can't be sent by email yet", StatusCodes.Status501NotImplemented);
 
         private static LoginEvents GetLoginEvents()
         {

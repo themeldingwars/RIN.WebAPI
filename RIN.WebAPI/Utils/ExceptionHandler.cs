@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Diagnostics;
 using Newtonsoft.Json;
 using RIN.Core;
+using RIN.Core.DB;
 using Serilog;
 
 namespace RIN.WebAPI.Utils
@@ -43,6 +44,13 @@ namespace RIN.WebAPI.Utils
                         else if (contextFeature.Error is TmwException tmwEx)
                         {
                             err = tmwEx.Error;
+                        }
+                        else if (contextFeature.Error is TwoStepUnavailableException unavailable)
+                        {
+                            context.Response.StatusCode = (int)HttpStatusCode.ServiceUnavailable;
+                            err = new Error(Error.Codes.ERR_UNKNOWN, "Two-step login is not available right now, try again later");
+
+                            logger.Error(unavailable, "Two-step login is not available");
                         }
                         else
                         {

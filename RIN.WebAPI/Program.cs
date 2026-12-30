@@ -6,6 +6,7 @@ using RIN.Core.DB.SDB;
 using RIN.Core.Hosting;
 using RIN.WebAPI.Models;
 using RIN.WebAPI.Models.Config;
+using RIN.WebAPI.Security;
 using RIN.WebAPI.Utils;
 using Serilog;
 using Serilog.Events;
@@ -55,11 +56,16 @@ builder.Services.Configure<DevServerSettings>(builder.Configuration.GetSection(D
 builder.Services.Configure<ServerDefaultsSettings>(builder.Configuration.GetSection(ServerDefaultsSettings.NAME));
 builder.Services.Configure<DbConnectionSettings>(builder.Configuration.GetSection(DbConnectionSettings.NAME));
 CurrencyExchangeSettings.Register(builder.Services, builder.Configuration);
+TwoStepSettings.Register(builder.Services, builder.Configuration);
 
 // Add services to the container.
 builder.Services.AddSingleton<DB>();
 builder.Services.AddSingleton<SDB>();
 builder.Services.AddSingleton<StoreCatalog>();
+builder.Services.AddSingleton<TwoStepCrypto>();
+builder.Services.AddSingleton<TwoStepTries>();
+builder.Services.AddSingleton<TwoStep>();
+builder.Services.AddSingleton<TrustedDevices>();
 
 builder.Services.AddControllers();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle

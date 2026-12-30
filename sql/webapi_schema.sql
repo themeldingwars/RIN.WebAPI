@@ -2198,6 +2198,77 @@ CREATE TABLE webapi."StoreWishlist" (
 ALTER TABLE webapi."StoreWishlist" OWNER TO tmwadmin;
 
 --
+-- Name: TrustedDevices; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."TrustedDevices" (
+    id bigint NOT NULL,
+    account_id bigint NOT NULL,
+    cookie bytea NOT NULL,
+    created_at timestamp with time zone DEFAULT now() NOT NULL,
+    last_used_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE webapi."TrustedDevices" OWNER TO tmwadmin;
+
+--
+-- Name: TrustedDevices_id_seq; Type: SEQUENCE; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE webapi."TrustedDevices" ALTER COLUMN id ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME webapi."TrustedDevices_id_seq"
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: TwoStep; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."TwoStep" (
+    account_id bigint NOT NULL,
+    secret bytea NOT NULL,
+    enabled_at timestamp with time zone,
+    last_step bigint DEFAULT 0 NOT NULL,
+    backup_hashes bytea[] DEFAULT '{}'::bytea[] NOT NULL
+);
+
+
+ALTER TABLE webapi."TwoStep" OWNER TO tmwadmin;
+
+--
+-- Name: COLUMN "TwoStep".enabled_at; Type: COMMENT; Schema: webapi; Owner: tmwadmin
+--
+
+COMMENT ON COLUMN webapi."TwoStep".enabled_at IS 'NULL while the setup is not confirmed with a first code, two-step is off until then.';
+
+
+--
+-- Name: COLUMN "TwoStep".last_step; Type: COMMENT; Schema: webapi; Owner: tmwadmin
+--
+
+COMMENT ON COLUMN webapi."TwoStep".last_step IS 'The 30 second step of the last code that was used, a code works only once.';
+
+
+--
+-- Name: TwoStepTries; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."TwoStepTries" (
+    account_id bigint NOT NULL,
+    tries jsonb NOT NULL,
+    expires_at timestamp with time zone NOT NULL
+);
+
+
+ALTER TABLE webapi."TwoStepTries" OWNER TO tmwadmin;
+
+--
 -- Name: VipData; Type: TABLE; Schema: webapi; Owner: tmwadmin
 --
 
@@ -2723,6 +2794,30 @@ ALTER TABLE ONLY webapi."StoreWishlist"
 
 
 --
+-- Name: TrustedDevices TrustedDevices_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TrustedDevices"
+    ADD CONSTRAINT "TrustedDevices_pkey" PRIMARY KEY (id);
+
+
+--
+-- Name: TwoStepTries TwoStepTries_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TwoStepTries"
+    ADD CONSTRAINT "TwoStepTries_pkey" PRIMARY KEY (account_id);
+
+
+--
+-- Name: TwoStep TwoStep_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TwoStep"
+    ADD CONSTRAINT "TwoStep_pkey" PRIMARY KEY (account_id);
+
+
+--
 -- Name: WalletChargePayments WalletChargePayments_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -2948,6 +3043,13 @@ CREATE INDEX idx_red_bean_exchange_trades_sell ON webapi."RedBeanExchangeTrades"
 --
 
 CREATE INDEX idx_store_purchases_character ON webapi."StorePurchases" USING btree (character_guid, created_at);
+
+
+--
+-- Name: idx_trusted_devices_account; Type: INDEX; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE INDEX idx_trusted_devices_account ON webapi."TrustedDevices" USING btree (account_id);
 
 
 --
@@ -3373,6 +3475,30 @@ ALTER TABLE ONLY webapi."NewCharacterTemplateLoadouts"
 
 ALTER TABLE ONLY webapi."NewCharacterTemplateResources"
     ADD CONSTRAINT template_resources_template_fkey FOREIGN KEY (template_id) REFERENCES webapi."NewCharacterTemplates"(template_id) ON DELETE CASCADE;
+
+
+--
+-- Name: TrustedDevices trusted_devices_account_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TrustedDevices"
+    ADD CONSTRAINT trusted_devices_account_id_fkey FOREIGN KEY (account_id) REFERENCES webapi."Accounts"(account_id) ON DELETE CASCADE;
+
+
+--
+-- Name: TwoStep two_step_account_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TwoStep"
+    ADD CONSTRAINT two_step_account_id_fkey FOREIGN KEY (account_id) REFERENCES webapi."Accounts"(account_id) ON DELETE CASCADE;
+
+
+--
+-- Name: TwoStepTries two_step_tries_account_id_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."TwoStepTries"
+    ADD CONSTRAINT two_step_tries_account_id_fkey FOREIGN KEY (account_id) REFERENCES webapi."Accounts"(account_id) ON DELETE CASCADE;
 
 
 --

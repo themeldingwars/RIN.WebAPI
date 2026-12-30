@@ -54,6 +54,7 @@ namespace RIN.Core.DB
                 true AS                                                             can_login,
                 (vip.expiration_date > vip.start_date AND vip.account_id            IS NOT          NULL) AS is_vip,
                 COALESCE(EXTRACT(EPOCH FROM vip.expiration_date) * 1000, -1) AS vip_expiration,
+                EXISTS (SELECT 1 FROM webapi.""TwoStep"" AS t WHERE t.account_id = webapi.""Accounts"".account_id AND t.enabled_at IS NOT NULL) AS two_step_on,
                 '' AS                                                               error,
                 '' AS                                                               error_msg
 
