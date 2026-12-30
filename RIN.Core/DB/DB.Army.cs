@@ -594,28 +594,41 @@ namespace RIN.Core.DB
             return await DBCall(async conn => await conn.QuerySingleAsync<bool>(selectSql, new { armyGuid, characterGuid }));
         }
 
-        public async Task<bool> HasInviteFromArmy(long armyGuid, long characterGuid)
+        public async Task<bool> IsOwnArmyInvite(long armyGuid, long id, long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT EXISTS (
                     SELECT 1
                     FROM webapi.""ArmyApplications""
-                    WHERE army_guid = @armyGuid AND character_guid = @characterGuid AND inviter_guid IS NOT NULL
+                    WHERE army_guid = @armyGuid AND id = @id AND character_guid = @characterGuid AND inviter_guid IS NOT NULL
                 );";
 
-            return await DBCall(async conn => await conn.QuerySingleAsync<bool>(SELECT_SQL, new { armyGuid, characterGuid }));
+            return await DBCall(async conn => await conn.QuerySingleAsync<bool>(SELECT_SQL, new { armyGuid, id, characterGuid }));
         }
 
-        public async Task<bool> HasInviteFromArmyOrApplied(long armyGuid, long characterGuid)
+        public async Task<bool> IsOwnArmyApplicationOrInvite(long armyGuid, long id, long characterGuid)
         {
             const string SELECT_SQL = @"
                 SELECT EXISTS (
                     SELECT 1
                     FROM webapi.""ArmyApplications""
-                    WHERE army_guid = @armyGuid AND character_guid = @characterGuid
+                    WHERE army_guid = @armyGuid AND id = @id AND character_guid = @characterGuid
                 );";
 
-            return await DBCall(async conn => await conn.QuerySingleAsync<bool>(SELECT_SQL, new { armyGuid, characterGuid }));
+            return await DBCall(async conn => await conn.QuerySingleAsync<bool>(SELECT_SQL, new { armyGuid, id, characterGuid }));
+        }
+
+        // The ones of the given ids that are applications to the army, not invites from it
+        public async Task<long[]> GetArmyApplicationIds(long armyGuid, long[] ids)
+        {
+            const string SELECT_SQL = @"
+                SELECT id
+                FROM webapi.""ArmyApplications""
+                WHERE army_guid = @armyGuid AND id = ANY(@ids) AND inviter_guid IS NULL;";
+
+            var result = await DBCall(async conn => await conn.QueryAsync<long>(SELECT_SQL, new { armyGuid, ids }));
+
+            return result?.ToArray() ?? [];
         }
 
         public async Task<short> GetArmyRankPosition(long armyGuid, long characterGuid)
