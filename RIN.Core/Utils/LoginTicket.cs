@@ -14,11 +14,6 @@ namespace RIN.Core.Utils
         /// </summary>
         public static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
 
-        /// <summary>
-        /// How long a ticket is handed out again instead of being replaced, so two requests in a row don't invalidate each other's.
-        /// </summary>
-        public static readonly TimeSpan ReuseFor = TimeSpan.FromMinutes(10);
-
         private static readonly byte[] PrefixBytes = Encoding.ASCII.GetBytes(PREFIX);
 
         public static byte[] GenerateSecret()
