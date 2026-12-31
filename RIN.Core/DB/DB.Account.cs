@@ -129,32 +129,23 @@ namespace RIN.Core.DB
             return updated > 0 ? LoginTicket.Encode(secret) : null;
         }
 
-        // Takes the ticket payload the game server presented including the header. Strips the header, hashes the secret, looks the hash up and
-        // clears the ticket in the same statement, so a ticket logs in once, even when two game servers present it at the same time. An expired
-        // ticket is cleared too. A database failure is reported as Error, not Unknown: a failed lookup must not look like a bad ticket, and the
-        // caller has to deny access either way.
-        public async Task<LoginTicketCheck> ConsumeLoginTicket(byte[] ticketPayload)
+        // Takes the ticket payload the game server presented including the header. Strips the header, hashes the secret and looks the hash up.
+        // A ticket is accepted as often as it's presented until it expires, as the live servers reportedly did. A database failure is
+        // reported as Error, not Unknown: a failed lookup must not look like a bad ticket, and the caller has to deny access either way.
+        public async Task<LoginTicketCheck> ValidateLoginTicket(byte[] ticketPayload)
         {
             var secret = LoginTicket.TryDecodePayload(ticketPayload);
             if (secret == null)
                 return new LoginTicketCheck { Status = LoginTicketStatus.Malformed };
 
-            // When two game servers present the same ticket at once, the row lock makes the second one wait until the first has cleared the
-            // ticket, so only one login gets it. The lifetime goes in as seconds, Dapper would send a TimeSpan as a time of day.
-            const string CONSUME_SQL = @"UPDATE webapi.""Accounts"" a
-                                            SET login_ticket            = NULL,
-                                                login_ticket_hash       = NULL,
-                                                login_ticket_created_at = NULL
-                                           FROM (SELECT account_id, login_ticket, login_ticket_created_at
-                                                   FROM webapi.""Accounts""
-                                                  WHERE login_ticket_hash = @hash
-                                                    FOR UPDATE) old
-                                          WHERE a.account_id = old.account_id
-                                      RETURNING a.account_id, a.is_dev, a.character_limit, old.login_ticket,
-                                                COALESCE(old.login_ticket_created_at > current_timestamp - @lifetimeSeconds * interval '1 second', false) AS is_fresh";
+            // The lifetime goes in as seconds, Dapper would send a TimeSpan as a time of day.
+            const string SELECT_SQL = @"SELECT account_id, is_dev, character_limit, login_ticket,
+                                               COALESCE(login_ticket_created_at > current_timestamp - @lifetimeSeconds * interval '1 second', false) AS is_fresh
+                                          FROM webapi.""Accounts""
+                                         WHERE login_ticket_hash = @hash";
 
             var dbFailed = false;
-            var row = await DBCall(conn => conn.QueryFirstOrDefaultAsync<LoginTicketRow>(CONSUME_SQL, new { hash = LoginTicket.Hash(secret), lifetimeSeconds = (int) LoginTicket.Lifetime.TotalSeconds }),
+            var row = await DBCall(conn => conn.QueryFirstOrDefaultAsync<LoginTicketRow>(SELECT_SQL, new { hash = LoginTicket.Hash(secret), lifetimeSeconds = (int) LoginTicket.Lifetime.TotalSeconds }),
                                    ex => dbFailed = true);
 
             if (dbFailed)
