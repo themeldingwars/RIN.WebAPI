@@ -10,9 +10,10 @@ namespace RIN.Core.Utils
         public const int    HASH_LENGTH   = 32; // SHA-256
 
         /// <summary>
-        /// How long a ticket is accepted. The client asks for one every time a character enters the world and uses it right away.
+        /// How long a ticket is accepted. The client asks for one before every login and connects right away, a few minutes cover a slow
+        /// connect.
         /// </summary>
-        public static readonly TimeSpan Lifetime = TimeSpan.FromHours(1);
+        public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(5);
 
         private static readonly byte[] PrefixBytes = Encoding.ASCII.GetBytes(PREFIX);
 
@@ -100,14 +101,6 @@ namespace RIN.Core.Utils
                 return false;
 
             return CryptographicOperations.FixedTimeEquals(presented, stored);
-        }
-
-        /// <summary>
-        /// Whether a ticket has reached the age. One without a creation time counts as too old.
-        /// </summary>
-        public static bool IsOlderThan(TimeSpan age, DateTime? createdAt, DateTime utcNow)
-        {
-            return createdAt == null || utcNow - createdAt.Value.ToUniversalTime() >= age;
         }
     }
 }

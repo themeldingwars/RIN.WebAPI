@@ -34,7 +34,7 @@ namespace RIN.Core.DB
         public bool    is_dev          { get; set; }
         public short   character_limit { get; set; }
         public byte[]? login_ticket    { get; set; }
-        public DateTime? login_ticket_created_at { get; set; }
+        public bool    is_fresh        { get; set; } // younger than LoginTicket.Lifetime
     }
 
     // The character a ticket holder wants to play

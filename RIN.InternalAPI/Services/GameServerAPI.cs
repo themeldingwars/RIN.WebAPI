@@ -41,7 +41,8 @@ namespace RIN.InternalAPI.Services
         /// The login gate. Checks the ticket payload the client delivered (35 bytes, "R5 " header included)
         /// and, when a character was asked for, that the character belongs to that ticket's account. PIN
         /// passes the bytes through untouched - only RIN generated them, so only RIN can check them. The
-        /// ticket is never logged.
+        /// check uses the ticket up, whatever the outcome, so the client needs a new one from the oracle for
+        /// the next login. The ticket is never logged.
         /// </summary>
         public async ValueTask<LoginAuthorizationResponse> AuthorizeLogin(LoginAuthorizationRequest req)
         {
@@ -51,7 +52,7 @@ namespace RIN.InternalAPI.Services
                 CharacterGuid = req.CharacterGuid
             };
 
-            var check = await Db.ValidateLoginTicket(req.Ticket);
+            var check = await Db.ConsumeLoginTicket(req.Ticket);
             if (check == null || check.Status != LoginTicketStatus.Valid) {
                 resp.Reason = check?.Status switch {
                     LoginTicketStatus.Malformed => LoginAuthorizationReasons.TICKET_MALFORMED,
@@ -72,7 +73,7 @@ namespace RIN.InternalAPI.Services
             resp.IsDev          = account.is_dev;
             resp.CharacterLimit = account.character_limit;
 
-            // CharacterGuid 0 means "authorise the ticket only", before a character has been picked.
+            // CharacterGuid 0 means "authorise the ticket only", before a character has been picked. The ticket is used up all the same.
             if (req.CharacterGuid == 0)
                 return resp;
 
