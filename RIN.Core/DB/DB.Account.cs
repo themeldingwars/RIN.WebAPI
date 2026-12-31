@@ -113,40 +113,8 @@ namespace RIN.Core.DB
             return result;
         }
 
-        // Returns the account's ticket, minting one if it does not have one yet or its ticket is older than LoginTicket.ReuseFor.
-        public async Task<string?> GetOrCreateLoginTicket(long accountId)
-        {
-            var existing = await GetLoginTicket(accountId);
-            if (existing != null)
-                return existing;
-
-            var reuseCutoff = DateTime.UtcNow - LoginTicket.ReuseFor;
-
-            for (var attempt = 0; attempt < 3; attempt++) {
-                var secret = LoginTicket.GenerateSecret();
-
-                var inserted = await DBCall(conn => conn.ExecuteAsync(
-                    @"UPDATE webapi.""Accounts""
-                        SET login_ticket            = @secret,
-                            login_ticket_hash       = @hash,
-                            login_ticket_created_at = current_timestamp
-                      WHERE account_id     = @accountId
-                        AND (login_ticket IS NULL OR login_ticket_created_at IS NULL OR login_ticket_created_at <= @reuseCutoff)",
-                    new { accountId, secret, hash = LoginTicket.Hash(secret), reuseCutoff }));
-
-                if (inserted > 0)
-                    return LoginTicket.Encode(secret);
-
-                existing = await GetLoginTicket(accountId);
-                if (existing != null)
-                    return existing;
-            }
-
-            return null;
-        }
-
-        // Replaces the account's ticket with a new one, invalidating the old immediately. This is for rotating by hand.
-        public async Task<string?> RegenerateLoginTicket(long accountId)
+        // Gives the account a new ticket and returns it. The previous one stops working, the client asks for a ticket before every login.
+        public async Task<string?> IssueLoginTicket(long accountId)
         {
             var secret = LoginTicket.GenerateSecret();
 
@@ -159,21 +127,6 @@ namespace RIN.Core.DB
                 new { accountId, secret, hash = LoginTicket.Hash(secret) }));
 
             return updated > 0 ? LoginTicket.Encode(secret) : null;
-        }
-
-        // The account's ticket while it can still be handed out, null once it is due to be replaced.
-        public async Task<string?> GetLoginTicket(long accountId)
-        {
-            const string SELECT_SQL = @"SELECT login_ticket, login_ticket_created_at
-                                        FROM webapi.""Accounts""
-                                        WHERE account_id = @accountId
-                                          AND login_ticket IS NOT NULL";
-
-            var row = await DBCall(conn => conn.QueryFirstOrDefaultAsync<LoginTicketRow>(SELECT_SQL, new { accountId }));
-
-            return row?.login_ticket == null || LoginTicket.IsOlderThan(LoginTicket.ReuseFor, row.login_ticket_created_at, DateTime.UtcNow)
-                ? null
-                : LoginTicket.Encode(row.login_ticket);
         }
 
         // Takes the ticket payload the game server presented including the header. Strips the header, hashes the secret and looks the hash up. A

@@ -199,15 +199,15 @@ namespace RIN.WebAPI.Controllers
             if (loginResult == null)
                 return ReturnError(Error.Codes.ERR_INCORRECT_USERPASS, "Account not found");
 
-            var ticket = await Db.GetOrCreateLoginTicket(loginResult.account_id);
-            if (string.IsNullOrEmpty(ticket)) {
-                Logger.LogError("OracleTicket: could not issue a login ticket for account {accountId}", loginResult.account_id);
-                return ReturnError(Error.Codes.ERR_UNKNOWN, "Could not issue a login ticket");
-            }
-
             if (!DevServerSettings.EnableLocalDev) {
                 // TODO: server lookup, instances, last zone and all that
                 return null;
+            }
+
+            var ticket = await Db.IssueLoginTicket(loginResult.account_id);
+            if (string.IsNullOrEmpty(ticket)) {
+                Logger.LogError("OracleTicket: could not issue a login ticket for account {accountId}", loginResult.account_id);
+                return ReturnError(Error.Codes.ERR_UNKNOWN, "Could not issue a login ticket");
             }
 
             return new OracleTicket
