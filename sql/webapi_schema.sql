@@ -1152,7 +1152,7 @@ COMMENT ON COLUMN webapi."Accounts".login_ticket_hash IS 'SHA-256 of login_ticke
 -- Name: COLUMN "Accounts".login_ticket_created_at; Type: COMMENT; Schema: webapi; Owner: tmwadmin
 --
 
-COMMENT ON COLUMN webapi."Accounts".login_ticket_created_at IS 'When the current ticket was minted, the game server refuses tickets older than five minutes. Cleared together with the ticket when the game server uses it up or the password or signing secret changes.';
+COMMENT ON COLUMN webapi."Accounts".login_ticket_created_at IS 'When the current ticket was minted, the game server refuses tickets older than five minutes. Cleared together with the ticket when the password or signing secret changes.';
 
 
 --
