@@ -7,6 +7,7 @@ using Microsoft.Extensions.Primitives;
 using RIN.Core;
 using RIN.Core.DB;
 using RIN.WebAPI.Models;
+using RIN.WebAPI.Security;
 using System.Web;
 
 namespace RIN.WebAPI.Utils
@@ -23,11 +24,13 @@ namespace RIN.WebAPI.Utils
     {
         private WebApiConfigSettings Config;
         private DB Db;
+        private TrustedDevices Devices;
 
-        public R5SigAuth(IOptions<WebApiConfigSettings> config, DB db)
+        public R5SigAuth(IOptions<WebApiConfigSettings> config, DB db, TrustedDevices devices)
         {
-            Config = config.Value;
-            Db     = db;
+            Config  = config.Value;
+            Db      = db;
+            Devices = devices;
         }
 
         public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
@@ -58,6 +61,13 @@ namespace RIN.WebAPI.Utils
                 return;
             }
 
+            // The password alone must not reach any call once two-step is on
+            if (await Devices.NeedsCode(loginResult, header))
+            {
+                context.Result = CreateError(Error.Codes.ERR_INVALID_COOKIE, TrustedDevices.UNKNOWN_PC_MESSAGE, StatusCodes.Status403Forbidden);
+                return;
+            }
+
             // The signature only proves the account; the character it names has to be one of the account's
             var cid = Red5Sig.ParseString(header).Cid;
             if (cid != 0 && !await Db.IsCharacterOnAccount(loginResult.account_id, (long)cid))
@@ -84,11 +94,11 @@ namespace RIN.WebAPI.Utils
             return request.Headers.TryGetValue(Auth.SIG_HEADER_NAME, out StringValues header) ? header.FirstOrDefault() : null;
         }
 
-        private ObjectResult CreateError(string code, string? msg = null)
+        private ObjectResult CreateError(string code, string? msg = null, int statusCode = 500)
         {
             var error         = new Error(code, msg);
             var result        = new ObjectResult(error);
-            result.StatusCode = 500;
+            result.StatusCode = statusCode;
 
             return result;
         }
