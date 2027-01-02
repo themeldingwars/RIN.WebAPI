@@ -1654,6 +1654,19 @@ CREATE TABLE webapi."CharacterLoadouts" (
 ALTER TABLE webapi."CharacterLoadouts" OWNER TO tmwadmin;
 
 --
+-- Name: CharacterReputation; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."CharacterReputation" (
+    character_guid bigint NOT NULL,
+    faction_id integer NOT NULL,
+    points integer NOT NULL
+);
+
+
+ALTER TABLE webapi."CharacterReputation" OWNER TO tmwadmin;
+
+--
 -- Name: CharacterResources; Type: TABLE; Schema: webapi; Owner: tmwadmin
 --
 
@@ -2539,6 +2552,14 @@ ALTER TABLE ONLY webapi."CharacterLoadouts"
 
 
 --
+-- Name: CharacterReputation CharacterReputation_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterReputation"
+    ADD CONSTRAINT "CharacterReputation_pkey" PRIMARY KEY (character_guid, faction_id);
+
+
+--
 -- Name: CharacterResources CharacterResources_character_guid_sdb_id_key; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -3245,6 +3266,14 @@ ALTER TABLE ONLY webapi."CharacterLoadoutSlots"
 
 ALTER TABLE ONLY webapi."CharacterLoadouts"
     ADD CONSTRAINT character_loadouts_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: CharacterReputation character_reputation_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterReputation"
+    ADD CONSTRAINT character_reputation_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
 
 
 --

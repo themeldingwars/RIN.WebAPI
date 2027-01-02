@@ -19,6 +19,8 @@ namespace RIN.InternalAPI
         public ValueTask<SettleWalletChargeResp> SettleWalletCharge(SettleWalletChargeReq req);
         public ValueTask<CurrencyDeliveriesResponse> ClaimCurrencyDeliveries(CharacterID req);
         public ValueTask<RedBeanBalanceResponse> GetRedBeanBalance(CharacterID req);
+        public ValueTask<CharacterReputationResponse> GetCharacterReputation(CharacterID req);
+        public ValueTask<SaveCharacterReputationResp> SaveCharacterReputation(SaveCharacterReputationReq req);
         public IAsyncEnumerable<Event> Stream(IAsyncEnumerable<Command> commands, CallContext context = default);
     }
 }
