@@ -10,6 +10,7 @@ Web API server for the client
     * `User ID=tmwadmin;Password=change;Host=localhost;Port=5434;Database=TMW;`
 * Click `Import` and you should see the log importing the data, wait for it to finish.
 * Go to the `sql` folder and run `ImportSchema.bat`
+    * Existing databases need `sql/Migrations/2027-01-02-character-reputation.sql` before RIN is updated.
 * Open `http://localhost:8081/browser` in your browser and sign in to the postgres admin with the email `tmwlocaldev@tmwlocaldev.net` and password `tmwlocaldev`
     * These are for local development only, **CHANGE THEM** if you deploy this.
 * In the DB you should see 2 schemas `sdb` and `webapi`

@@ -142,6 +142,32 @@ namespace RIN.InternalAPI.Services
             return resp;
         }
 
+        public async ValueTask<CharacterReputationResponse> GetCharacterReputation(CharacterID req)
+        {
+            var dbReputation = await Db.GetCharacterReputation(req.ID);
+
+            return new CharacterReputationResponse
+            {
+                Standings = dbReputation.Select(x => new FactionStanding { FactionId = (uint)x.factionId, Points = x.points }).ToList()
+            };
+        }
+
+        /// <summary>
+        /// Writes the standings of the factions that changed. Unlike a command over the stream this answers, so the
+        /// game server can try again.
+        /// </summary>
+        public async ValueTask<SaveCharacterReputationResp> SaveCharacterReputation(SaveCharacterReputationReq req)
+        {
+            var saved = await Db.SaveCharacterReputation((long)req.CharacterGuid,
+                                                         req.Standings.Select(x => (int)x.FactionId).ToArray(),
+                                                         req.Standings.Select(x => x.Points).ToArray());
+
+            if (!saved)
+                Logger.LogError("SaveCharacterReputation: couldn't save the standings of {characterGuid}", req.CharacterGuid);
+
+            return new SaveCharacterReputationResp { Success = saved };
+        }
+
         public async ValueTask<BattleframeProgressionResponse> GetBattleframeProgression(CharacterID req)
         {
             var dbProgression = await Db.GetBattleframeProgression(req.ID);
