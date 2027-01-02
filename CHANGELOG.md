@@ -18,6 +18,7 @@
   - Loadouts with perks, bandwidth and visuals per configuration, equipped items follow the loadout slots
   - The inventory with its own schema and a gRPC service for the GameServer
   - Unlocks such as battleframes and titles
+  - Achievement progress, saved for the GameServer
   - Garage chassis items, warpaints, patterns and decals
   - Give every loadout its frame's default warpaint, existing loadouts get it through a migration
 - Social and Economy

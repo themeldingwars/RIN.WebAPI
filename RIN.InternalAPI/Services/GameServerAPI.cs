@@ -142,6 +142,36 @@ namespace RIN.InternalAPI.Services
             return resp;
         }
 
+        public async ValueTask<CharacterAchievementsResponse> GetCharacterAchievements(CharacterID req)
+        {
+            var dbAchievements = await Db.GetCharacterAchievements(req.ID);
+            var dbCounters     = await Db.GetCharacterAchievementCounters(req.ID);
+
+            return new CharacterAchievementsResponse
+            {
+                Completed = dbAchievements.Select(x => new CharacterAchievement { AchievementId = (uint)x.achievementId, CompletedAt = (uint)x.completedAt }).ToList(),
+                Counters  = dbCounters.Select(x => new CharacterAchievementCounter { Name = x.counter, Value = (uint)x.value }).ToList()
+            };
+        }
+
+        /// <summary>
+        /// Writes the achievements and counters that changed. Unlike a command over the stream this answers, so the
+        /// game server can try again.
+        /// </summary>
+        public async ValueTask<SaveCharacterAchievementsResp> SaveCharacterAchievements(SaveCharacterAchievementsReq req)
+        {
+            var saved = await Db.SaveCharacterAchievements((long)req.CharacterGuid,
+                                                           req.Completed.Select(x => (int)x.AchievementId).ToArray(),
+                                                           req.Completed.Select(x => (long)x.CompletedAt).ToArray(),
+                                                           req.Counters.Select(x => x.Name).ToArray(),
+                                                           req.Counters.Select(x => (long)x.Value).ToArray());
+
+            if (!saved)
+                Logger.LogError("SaveCharacterAchievements: couldn't save the progress of {characterGuid}", req.CharacterGuid);
+
+            return new SaveCharacterAchievementsResp { Success = saved };
+        }
+
         public async ValueTask<BattleframeProgressionResponse> GetBattleframeProgression(CharacterID req)
         {
             var dbProgression = await Db.GetBattleframeProgression(req.ID);
