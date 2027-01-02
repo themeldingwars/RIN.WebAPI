@@ -1654,6 +1654,32 @@ CREATE TABLE webapi."CharacterLoadouts" (
 ALTER TABLE webapi."CharacterLoadouts" OWNER TO tmwadmin;
 
 --
+-- Name: CharacterAchievementCounters; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."CharacterAchievementCounters" (
+    character_guid bigint NOT NULL,
+    counter text NOT NULL,
+    value bigint NOT NULL
+);
+
+
+ALTER TABLE webapi."CharacterAchievementCounters" OWNER TO tmwadmin;
+
+--
+-- Name: CharacterAchievements; Type: TABLE; Schema: webapi; Owner: tmwadmin
+--
+
+CREATE TABLE webapi."CharacterAchievements" (
+    character_guid bigint NOT NULL,
+    achievement_id integer NOT NULL,
+    completed_at timestamp with time zone DEFAULT now() NOT NULL
+);
+
+
+ALTER TABLE webapi."CharacterAchievements" OWNER TO tmwadmin;
+
+--
 -- Name: CharacterResources; Type: TABLE; Schema: webapi; Owner: tmwadmin
 --
 
@@ -2539,6 +2565,22 @@ ALTER TABLE ONLY webapi."CharacterLoadouts"
 
 
 --
+-- Name: CharacterAchievementCounters CharacterAchievementCounters_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterAchievementCounters"
+    ADD CONSTRAINT "CharacterAchievementCounters_pkey" PRIMARY KEY (character_guid, counter);
+
+
+--
+-- Name: CharacterAchievements CharacterAchievements_pkey; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterAchievements"
+    ADD CONSTRAINT "CharacterAchievements_pkey" PRIMARY KEY (character_guid, achievement_id);
+
+
+--
 -- Name: CharacterResources CharacterResources_character_guid_sdb_id_key; Type: CONSTRAINT; Schema: webapi; Owner: tmwadmin
 --
 
@@ -3245,6 +3287,22 @@ ALTER TABLE ONLY webapi."CharacterLoadoutSlots"
 
 ALTER TABLE ONLY webapi."CharacterLoadouts"
     ADD CONSTRAINT character_loadouts_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: CharacterAchievementCounters character_achievement_counters_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterAchievementCounters"
+    ADD CONSTRAINT character_achievement_counters_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
+
+
+--
+-- Name: CharacterAchievements character_achievements_character_guid_fkey; Type: FK CONSTRAINT; Schema: webapi; Owner: tmwadmin
+--
+
+ALTER TABLE ONLY webapi."CharacterAchievements"
+    ADD CONSTRAINT character_achievements_character_guid_fkey FOREIGN KEY (character_guid) REFERENCES webapi."Characters"(character_guid) ON DELETE CASCADE;
 
 
 --
